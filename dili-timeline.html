@@ -722,6 +722,18 @@ a.ref:hover .ref-n,a.ref:hover .ref-id{color:var(--accent)}
 @media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
 @media print{.zcl-ver,.zcl-modal{display:none!important}}
 </style>
+<style id="bedside-skin">
+/* The shared look of the MED Library apps: one typeface, plain labels, no thick coloured edge. */
+:root{--mono:var(--sans)}
+h1,.panel-hd h2{letter-spacing:0}
+.masthead h1{font-weight:800}
+[data-zk]{border:1px solid color-mix(in srgb,var(--zk) 28%,var(--rule))!important}
+.eyebrow,label,.chiprow button,.ro .k,th,.tip .d,.chip,.zcl-item h5{letter-spacing:0;text-transform:none}
+.eyebrow,label,.ro .k,.chiprow button{font-size:12px;font-weight:600}
+th{font-size:11.5px;font-weight:600}
+.srcbadge{letter-spacing:0;font-weight:600}
+.zf-all{border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);font-weight:700;opacity:1}
+</style>
 
 <div class="wrap">
 
@@ -3203,6 +3215,14 @@ init();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {
+  "version": "v1.7.2",
+  "date": "December 24, 2026",
+  "features": [
+   "Same look as the other MED Library apps: one typeface, plain labels and softer coloured edges. The chart and calculations are unchanged."
+  ],
+  "bugs": []
+ },
  {
   "version": "v1.7.1",
   "date": "November 17, 2026",
