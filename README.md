@@ -29,7 +29,7 @@ the LiverTox record, your hospital's protocols, clinical judgement or formal RUC
 - **Quick lookup:** add drugs to see their likelihood and usual injury pattern, or list drugs by pattern, likelihood or class.
 - **1,510 agents** with LiverTox likelihood category (A–E, E*, [HD]), searchable by generic name, brand
   name, drug class or pattern. Injury patterns are taken from LiverTox
-  chapter text (N/A where none was taken; "no injury" for category E).
+  chapter text and case examples (N/A where it states none; "no injury" for category E).
 - **A4 report export** — page one the timeline and both data tables, page two the assessment and references —
   as a real PDF or two JPGs; plus CSV of the raw case data.
 - Colour-coded folding sections, light and dark themes, phone layout.
@@ -41,7 +41,7 @@ Tap the version badge next to the title for the changelog.
 Likelihood categories come from the [LiverTox master list](https://www.ncbi.nlm.nih.gov/books/NBK571102/)
 (list updated January 30, 2026). Six agents are not in it and say so: ampicillin-sulbactam, fusidic acid,
 colistin, carbimazole, agomelatine and creatine. The list has no injury patterns: those come from the
-Hepatotoxicity text of each drug or drug-class chapter, read December 30, 2026. **9 agents link to a verified NCBI Bookshelf chapter id**; the rest resolve through LiverTox search
+Hepatotoxicity text and case examples of each drug or drug-class chapter, read December 30, 2026. **9 agents link to a verified NCBI Bookshelf chapter id**; the rest resolve through LiverTox search
 and are marked **N/A · search**. Open the linked chapter for the authoritative entry.
 
 Core references used by the calculations:
