@@ -445,6 +445,10 @@
 /* a folded block keeps the page width; shrinking to its content pushed it off the screen */
 section.panel[data-zf="closed"]{align-self:stretch!important}
 .wrap.v-look .zf-all{display:none}
+.pend{border:1px solid var(--rule);border-radius:10px;margin:8px 0 0;padding:4px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.pend legend{font-weight:700;font-size:13.5px;padding:0 4px}
+.pend label,.pend input{min-width:0;width:100%}
+@media (max-width:360px){.pend{grid-template-columns:1fr}}
 .zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
 .zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
 [data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
@@ -943,6 +947,7 @@ th{font-size:11.5px;font-weight:600}
         <select id="sampleSel" style="width:auto"></select>
         <button type="button" id="loadSample">Load example</button>
         <button type="button" id="clearAll">Clear case</button>
+        <button type="button" id="undoClear" hidden>Undo</button>
       </div>
     </div>
 
@@ -976,6 +981,7 @@ th{font-size:11.5px;font-weight:600}
     <div class="deck">
       <div>
         <p class="eyebrow">Add exposure</p>
+        <div id="pending" hidden></div>
         <div class="f-drug" style="margin-top:9px">
           <div>
             <label for="drugName">Agent</label>
@@ -2494,6 +2500,49 @@ function readNum(id){
   const n = parseFloat(v);
   return isNaN(n) ? null : n;
 }
+/* Undo for "Clear case" and "Load example", which both replace the case. It lasts until something new is entered. */
+let UNDO = null;
+function keepForUndo(){
+  if(!UNDO && (S.drugs.length || S.labs.length)) UNDO = S;
+  document.getElementById("undoClear").hidden = !UNDO;
+}
+function dropUndo(){ UNDO = null; document.getElementById("undoClear").hidden = true; }
+
+/* Drugs sent over from Quick lookup wait here for their dates; a start date is never filled in for them. */
+let PENDING = [];
+function sendToCase(keys){
+  const have = S.drugs.map(function(d){ return d.name; });
+  PENDING = keys.filter(function(k){ return DB[k] && have.indexOf(DB[k].g) === -1; });
+  setView("case"); foldEntry(false); renderPending();
+  if(!PENDING.length){ toast("These drugs are already in the case."); return; }
+  document.getElementById("pending").scrollIntoView({ block:"start", behavior:"smooth" });
+}
+function renderPending(){
+  const el = document.getElementById("pending");
+  el.hidden = !PENDING.length;
+  el.innerHTML = !PENDING.length ? "" : '<p class="hint">From your lookup. Give each drug a start date; leave “Stopped” empty if it is still taken.</p>' +
+    PENDING.map(function(k){
+      return '<fieldset class="pend" data-pk="' + k + '"><legend>' + esc(DB[k].g) + '</legend>' +
+        '<label>Started<input type="date" data-ps></label><label>Stopped<input type="date" data-pt></label></fieldset>';
+    }).join("") +
+    '<div class="btnrow" style="margin:10px 0 14px"><button type="button" class="primary" id="addPending">Add these exposures</button><button type="button" id="dropPending">Cancel</button></div>';
+}
+function addPendingDrugs(){
+  const rows = Array.prototype.slice.call(document.querySelectorAll("#pending .pend"));
+  const dated = rows.filter(function(r){ return r.querySelector("[data-ps]").value; });
+  if(!dated.length){ toast("Give at least one drug a start date."); return; }
+  const bad = dated.filter(function(r){ const t = r.querySelector("[data-pt]").value; return t && pd(t) < pd(r.querySelector("[data-ps]").value); })[0];
+  if(bad){ toast("The stop date falls before the start date: " + DB[bad.getAttribute("data-pk")].g); return; }
+  dated.forEach(function(r){
+    const k = r.getAttribute("data-pk");
+    S.drugs.push({ id:uid(), name:DB[k].g, start:r.querySelector("[data-ps]").value, stop:r.querySelector("[data-pt]").value });
+    PENDING = PENDING.filter(function(x){ return x !== k; });
+    r.remove();   /* rows still waiting keep what has been typed in them */
+  });
+  if(!PENDING.length) renderPending();
+  dropUndo(); render();
+  toast(dated.length + (dated.length === 1 ? " drug" : " drugs") + " added" + (PENDING.length ? " · " + PENDING.length + (PENDING.length === 1 ? " still needs a start date" : " still need a start date") : ""));
+}
 function addDrugFromForm(){
   const name = document.getElementById("drugName").value.trim();
   const start = document.getElementById("drugStart").value;
@@ -2511,6 +2560,7 @@ function addDrugFromForm(){
     S.drugs.push(rec);
   }
   resetDrugForm();
+  dropUndo();
   render();
   toast(e ? e.g + " added · LiverTox category " + e.cat : name + " added · not in the LiverTox reference set");
 }
@@ -2547,6 +2597,7 @@ function addLabFromForm(){
   } else {
     S.labs.push(rec);
   }
+  dropUndo();
   resetLabForm();
   render();
 }
@@ -3417,7 +3468,7 @@ function renderLookup(){
   lkRenderSug();
   document.getElementById("lkPicked").innerHTML = LK.picked.map(function(k){
     return '<button type="button" data-lkdrop="' + k + '" aria-label="Remove ' + esc(DB[k].g) + '">' + esc(DB[k].g) + ' &times;</button>';
-  }).join("") + (LK.picked.length > 1 ? '<button type="button" data-lkdrop="*">Clear all</button>' : '');
+  }).join("") + (LK.picked.length > 1 ? '<button type="button" data-lktocase="1">Add all to case timeline</button><button type="button" data-lkdrop="*">Clear all</button>' : '');
   lkChips("lkPat", [["all","All"],["Hepatocellular","Hepatocellular"],["Cholestatic","Cholestatic"],["Mixed","Mixed"],["None","No injury"]], LK.pat);
   lkChips("lkCat", [["all","All"]].concat(CAT_ORDER.map(function(c){ return [c, c]; })), LK.cat);
   const q = LK.q.trim().toLowerCase();
@@ -3485,6 +3536,7 @@ function initLookup(){
       LK.all = false;
       renderLookup();
     }
+    else if(at("data-lktocase")){ sendToCase(LK.picked); }
     else if(at("data-lkcase")){ setView("case"); foldEntry(false); useAgent(at("data-lkcase")); }
     else if(at("data-lkrow")){
       const k = at("data-lkrow");
@@ -3521,9 +3573,17 @@ function init(){
 
   if(!load()) { loadSample("tb", true); } else { syncForm(); render(); }
 
-  document.getElementById("loadSample").addEventListener("click", function(){ loadSample(sel.value); });
+  document.getElementById("loadSample").addEventListener("click", function(){ if(!SAMPLES[sel.value]) return; keepForUndo(); PENDING = []; renderPending(); loadSample(sel.value); });
   document.getElementById("clearAll").addEventListener("click", function(){
-    S = blankCase(); resetDrugForm(); resetLabForm(); syncForm(); render(); foldEntry(false); toast("Case cleared.");
+    keepForUndo(); S = blankCase(); PENDING = []; renderPending(); resetDrugForm(); resetLabForm(); syncForm(); render(); foldEntry(false); toast("Case cleared.");
+  });
+  document.getElementById("undoClear").addEventListener("click", function(){
+    if(!UNDO) return;
+    S = UNDO; dropUndo(); resetDrugForm(); resetLabForm(); syncForm(); render(); toast("Case restored.");
+  });
+  document.getElementById("pending").addEventListener("click", function(ev){
+    if(ev.target.id === "addPending") addPendingDrugs();
+    if(ev.target.id === "dropPending"){ PENDING = []; renderPending(); }
   });
   document.getElementById("addDrug").addEventListener("click", addDrugFromForm);
   document.getElementById("addLab").addEventListener("click", addLabFromForm);
@@ -3655,7 +3715,9 @@ const changelogData=[
    "Case timeline shows the answer first: pattern, peak values, Hy’s Law and warnings are at the top, and the entry form folds once there are results.",
    "Quick lookup: the search box sits higher, and the A to E key opens from “What do A–E mean?”.",
    "On a phone the chart fits the screen and each drug in the assessment reads as a card, with no sideways scrolling.",
-   "References start folded."
+   "References start folded.",
+   "“Clear case” and “Load example” can be taken back with Undo.",
+   "Quick lookup: “Add all to case timeline” sends every picked drug over to have its dates filled in."
   ],
   "bugs": [
    "The lab form now refuses negative values. A negative ALT or ALP could be read as “Cholestatic”."
