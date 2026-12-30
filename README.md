@@ -42,7 +42,7 @@ Likelihood categories come from the [LiverTox master list](https://www.ncbi.nlm.
 (list updated January 30, 2026). Six agents are not in it and say so: ampicillin-sulbactam, fusidic acid,
 colistin, carbimazole, agomelatine and creatine. The list has no injury patterns: those come from the
 Hepatotoxicity text and case examples of each drug or drug-class chapter, read December 30, 2026. **1,502 agents link to their LiverTox drug or drug-class page**; the other 8 resolve through LiverTox search
-and are marked **N/A · search**. Brand names for drugs without one come from the same master list and are mostly US names. Open the linked chapter for the authoritative entry.
+and are marked **N/A · search**. Brand names for drugs without one come from the same master list and are mostly US names. Drugs without a written summary show sentences copied from their LiverTox page (public domain). Open the linked chapter for the authoritative entry.
 
 Core references used by the calculations:
 
