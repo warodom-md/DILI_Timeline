@@ -442,6 +442,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style id="zfold-style">
+/* a folded block keeps the page width; shrinking to its content pushed it off the screen */
+section.panel[data-zf="closed"]{align-self:stretch!important}
+.wrap.v-look .zf-all{display:none}
 .zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
 .zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
 [data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
@@ -667,6 +670,24 @@ td.hi{color:var(--critical);font-weight:600}
 @media (max-width:980px){.cols{grid-template-columns:1fr}}
 /* agent assessment table */
 tr.agrow{cursor:pointer}
+@media screen and (max-width:600px){
+  #agentTable,#agentTable tbody,#agentTable tr.agdetail:not([hidden]),#agentTable tr.agdetail > td{display:block}
+  #agentTable thead{display:none}
+  #agentTable tr.agrow{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2)}
+  #agentTable tr.agrow.open{background:var(--surface-3)}
+  #agentTable tr.agrow > td{background:transparent!important}
+  #agentTable tr.agrow > td{display:block;border:0;text-align:left;width:auto;padding:5px 14px;white-space:normal}
+  #agentTable tr.agrow > td:nth-child(1),#agentTable tr.agrow > td:nth-child(2){padding-top:11px}
+  #agentTable tr.agrow > td:nth-child(n+3):not(.rowact)::before{display:block;font:600 11px var(--sans);color:var(--ink-3)}
+  #agentTable tr.agrow > td:nth-child(3)::before{content:"Started"}
+  #agentTable tr.agrow > td:nth-child(4)::before{content:"Stopped"}
+  #agentTable tr.agrow > td:nth-child(5)::before{content:"Latency"}
+  #agentTable tr.agrow > td:nth-child(6)::before{content:"Typical"}
+  #agentTable tr.agrow > td:nth-child(7)::before{content:"Fit"}
+  #agentTable tr.agrow > td:nth-child(8)::before{content:"Timing"}
+  #agentTable tr.agrow > td:nth-child(9)::before{content:"Dechallenge"}
+  #agentTable tr.agrow > td.rowact{grid-column:1/-1;text-align:right}
+}
 tr.agrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 tr.agrow:hover > td{background:var(--surface-2)}
 tr.agrow.open > td{background:var(--surface-3)}
@@ -806,6 +827,7 @@ table.lk td{padding-top:11px;padding-bottom:11px}
 .patbasis{display:block;font-size:11.5px;color:var(--ink-3)}
 .lkrate{display:flex;align-items:center;gap:7px}
 .lkkey{font-size:12.5px;color:var(--ink-3);line-height:1.9;padding:12px 16px 0}
+.lkkey summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px;padding:8px 0}
 .lkkey .cat{margin-right:6px}
 .lkmsg{padding:14px 16px;color:var(--ink-2);font-size:13.5px}
 @media (max-width:720px){.wrap.v-look .masthead p{display:none}}
@@ -877,13 +899,7 @@ th{font-size:11.5px;font-weight:600}
   </div>
 
   <!-- QUICK LOOKUP -->
-  <section class="panel no-print" id="lookup">
-    <div class="panel-hd panel-head">
-      <div>
-        <p class="eyebrow">Quick lookup</p>
-        <h2>Liver toxicity by drug</h2>
-      </div>
-    </div>
+  <section class="panel no-print" id="lookup" aria-label="Quick lookup">
     <div class="panel-bd">
       <div class="lkmode" role="group" aria-label="Lookup direction">
         <button type="button" data-lkmode="drugs">Check drugs</button>
@@ -905,12 +921,19 @@ th{font-size:11.5px;font-weight:600}
       </div>
     </div>
     <div id="lkOut" aria-live="polite"></div>
-    <div class="lkkey" id="lkKey"></div>
+    <details class="lkkey"><summary>What do A&ndash;E mean?</summary><div id="lkKey"></div></details>
     <p class="disclaimer">Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; open LiverTox for the authoritative entry. A drug missing from this list is not a safe drug.</p>
   </section>
 
+  <!-- ANSWER FIRST: shown once there is liver chemistry -->
+  <section class="panel" id="glance" hidden>
+    <div class="panel-hd panel-head"><div><h2>At a glance</h2></div></div>
+    <div class="readout" id="readout"></div>
+    <div class="panel-bd"><div class="stack" id="flags"></div></div>
+  </section>
+
   <!-- CASE DATA ENTRY -->
-  <section class="panel no-print">
+  <section class="panel no-print" id="entry">
     <div class="panel-hd panel-head">
       <div>
         <p class="eyebrow">Case data</p>
@@ -1003,7 +1026,6 @@ th{font-size:11.5px;font-weight:600}
       <div class="tip" id="tip"></div>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="readout" id="readout"></div>
   </section>
 
   <!-- ASSESSMENT -->
@@ -1015,7 +1037,6 @@ th{font-size:11.5px;font-weight:600}
       </div>
       <div class="note">Sorted by match with the injury pattern · tap a row to fold it</div>
     </div>
-    <div class="panel-bd" style="border-bottom:1px solid var(--rule)"><div class="stack" id="flags"></div></div>
     <div class="tablewrap"><table id="agentTable"></table></div>
   </section>
 
@@ -1989,7 +2010,7 @@ function renderChart(){
   document.getElementById("tip").style.opacity = 0;
 
   const avail = wrap.clientWidth || 900;
-  const m = chartMarkup(Math.max(avail, 520), false);
+  const m = chartMarkup(Math.max(avail, 270), false);
 
   if(!m){
     svg.setAttribute("height", 0);
@@ -2112,7 +2133,9 @@ function rPanel(top, x, dom){
   o.push('<text x="' + (plot.left + PADX) + '" y="' + (y(5) - 3) + '" style="fill:var(--hep);font:500 9px var(--mono);' + HALO + '">R 5 · HEPATOCELLULAR</text>');
   o.push('<text x="' + (plot.left + PADX) + '" y="' + (y(2) + 10) + '" style="fill:var(--chol);font:500 9px var(--mono);' + HALO + '">R 2 · CHOLESTATIC</text>');
   o.push('<text x="' + (GUT - 9) + '" y="' + (pt + 4) + '" text-anchor="end" style="fill:var(--ink);font:600 11.5px var(--sans)">R value</text>');
-  o.push('<text x="' + (GUT - 9) + '" y="' + (pt + 16) + '" text-anchor="end" style="fill:var(--ink-3);font:400 9.5px var(--mono)">ALT÷ULN / ALP÷ULN</text>');
+  (GUT < 100 ? ["ALT÷ULN /", "ALP÷ULN"] : ["ALT÷ULN / ALP÷ULN"]).forEach(function(t, i){
+      o.push('<text x="' + (GUT - 9) + '" y="' + (pt + 16 + i*11) + '" text-anchor="end" style="fill:var(--ink-3);font:400 9.5px var(--mono)">' + t + '</text>');
+    });
 
   if(rs.length > 1){
     o.push('<path d="' + rs.map(function(p,i){ return (i?"L":"M") + x(p.t) + " " + y(p.v); }).join(" ") +
@@ -2457,6 +2480,7 @@ function refsText(){
 function render(){
   MEMO = {};                 /* invalidate derived values once per pass */
   renderChart(); renderLegend(); renderReadout();
+  document.getElementById("glance").hidden = !S.labs.length;
   renderFlags(); renderAgentTable(); renderLabTable(); renderRefs();
   scheduleSave();
 }
@@ -2576,6 +2600,7 @@ function loadSample(key, quiet){
   });
   syncForm();
   render();
+  foldEntry(true);
   if(!quiet) toast("Loaded: " + s.name);
 }
 function syncForm(){
@@ -3217,6 +3242,7 @@ function useAgent(k){
   const e = DB[k];
   if(!e) return;
   if(document.querySelector(".wrap.v-look")){ lkAdd(k); LK.mode = "drugs"; closeDb(); renderLookup(); toast(e.g + " added to the lookup."); return; }
+  foldEntry(false);
   document.getElementById("drugName").value = label(e);
   echoDrug();
   closeDb();
@@ -3410,13 +3436,20 @@ function renderLookup(){
   }).join("") + '<div>[HD] after a letter: the injury is from high doses.</div>' +
     '<div>Ratings: LiverTox master list, updated January 30, 2026. Patterns: LiverTox chapter text, read December 30, 2026. Two or three patterns: LiverTox describes each. N/A: LiverTox states no pattern. Single report, a few reports or mention only: not a stated usual pattern.</div>';
 }
+/* The entry form folds when a case that already has results is opened, so the answer comes first.
+   It never folds while results are being typed. */
+function foldEntry(closed){
+  const b = document.getElementById("entry"), h = b.querySelector(".panel-head");
+  if(closed) b.setAttribute("data-zf", "closed"); else b.removeAttribute("data-zf");
+  if(h) h.setAttribute("aria-expanded", String(!closed));
+}
 function setView(v){
   document.querySelector(".wrap").classList.toggle("v-look", v === "lookup");
   document.querySelectorAll("[data-view]").forEach(function(b){
     const on = b.getAttribute("data-view") === v;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   });
-  if(v === "case") renderChart();
+  if(v === "case"){ renderChart(); foldEntry(S.labs.length > 0); }
 }
 function initLookup(){
   const box = document.getElementById("lookup"), input = document.getElementById("lkInput");
@@ -3452,7 +3485,7 @@ function initLookup(){
       LK.all = false;
       renderLookup();
     }
-    else if(at("data-lkcase")){ setView("case"); useAgent(at("data-lkcase")); }
+    else if(at("data-lkcase")){ setView("case"); foldEntry(false); useAgent(at("data-lkcase")); }
     else if(at("data-lkrow")){
       const k = at("data-lkrow");
       if(LK.open.has(k)) LK.open.delete(k); else LK.open.add(k);
@@ -3490,7 +3523,7 @@ function init(){
 
   document.getElementById("loadSample").addEventListener("click", function(){ loadSample(sel.value); });
   document.getElementById("clearAll").addEventListener("click", function(){
-    S = blankCase(); resetDrugForm(); resetLabForm(); syncForm(); render(); toast("Case cleared.");
+    S = blankCase(); resetDrugForm(); resetLabForm(); syncForm(); render(); foldEntry(false); toast("Case cleared.");
   });
   document.getElementById("addDrug").addEventListener("click", addDrugFromForm);
   document.getElementById("addLab").addEventListener("click", addLabFromForm);
@@ -3522,6 +3555,7 @@ function init(){
     if(ed){
       const dr = S.drugs.find(function(x){ return x.id === ed; });
       if(!dr) return;
+      foldEntry(false);
       document.getElementById("drugName").value = dr.name;
       document.getElementById("drugStart").value = dr.start;
       document.getElementById("drugStop").value = dr.stop || "";
@@ -3536,6 +3570,7 @@ function init(){
     if(el2){
       const l = S.labs.find(function(x){ return x.id === el2; });
       if(!l) return;
+      foldEntry(false);
       document.getElementById("labDate").value = l.date;
       ["alt","ast","alp","ggt","tbil","alb","inr"].forEach(function(k){
         document.getElementById("lab" + k.charAt(0).toUpperCase() + k.slice(1)).value = l[k] === null ? "" : l[k];
@@ -3616,7 +3651,11 @@ const changelogData=[
   "version": "v1.8.1",
   "date": "December 31, 2026",
   "features": [
-   "Removed the description lines under the title and under “LiverTox agent index”."
+   "Removed the description lines under the title and under “LiverTox agent index”.",
+   "Case timeline shows the answer first: pattern, peak values, Hy’s Law and warnings are at the top, and the entry form folds once there are results.",
+   "Quick lookup: the search box sits higher, and the A to E key opens from “What do A–E mean?”.",
+   "On a phone the chart fits the screen and each drug in the assessment reads as a card, with no sideways scrolling.",
+   "References start folded."
   ],
   "bugs": [
    "The lab form now refuses negative values. A negative ALT or ALP could be read as “Cholestatic”."
@@ -3843,7 +3882,7 @@ paint();
   }
   /* everything starts folded except the main block(s) */
   function defOpen(b){
-    return true;   /* every block opens by default; a block the viewer folded stays folded (saved choice) */
+    return !b.querySelector("#refList");   /* blocks open by default except References; a saved choice wins */
   }
   function prep(){
     document.querySelectorAll(SEL).forEach(function(b){
