@@ -27,8 +27,9 @@ the LiverTox record, your hospital's protocols, clinical judgement or formal RUC
 - **Editable upper limits of normal** — every R value, threshold and Hy's Law check recalculates from your
   own laboratory's limits.
 - **Quick lookup:** add drugs to see their likelihood and usual injury pattern, or list drugs by pattern, likelihood or class.
-- **310 LiverTox agents** with likelihood category (A–E) and typical injury pattern, searchable by generic
-  name, brand name, drug class or pattern.
+- **1,510 agents** with LiverTox likelihood category (A–E, E*, [HD]), searchable by generic name, brand
+  name, drug class or pattern. 310 carry brand names and an injury pattern; for the other 1,200 the pattern
+  is N/A (or "no injury" for category E).
 - **A4 report export** — page one the timeline and both data tables, page two the assessment and references —
   as a real PDF or two JPGs; plus CSV of the raw case data.
 - Colour-coded folding sections, light and dark themes, phone layout.
@@ -37,10 +38,11 @@ Tap the version badge next to the title for the changelog.
 
 ## Citations and what is missing
 
-Likelihood categories and injury patterns are **condensed from LiverTox, not quoted**. Of the 310 agents,
-**9 link to a verified NCBI Bookshelf chapter id**; the rest resolve through LiverTox search and are marked
-**N/A · search** rather than being dressed up as a citation. The References panel states this coverage for
-the case on screen and for the whole set. Open the linked chapter for the authoritative entry.
+Likelihood categories come from the [LiverTox master list](https://www.ncbi.nlm.nih.gov/books/NBK571102/)
+(list updated January 30, 2026). Six agents are not in it and say so: ampicillin-sulbactam, fusidic acid,
+colistin, carbimazole, agomelatine and creatine. The list has no injury patterns: those shown have **not been
+checked**. **9 agents link to a verified NCBI Bookshelf chapter id**; the rest resolve through LiverTox search
+and are marked **N/A · search**. Open the linked chapter for the authoritative entry.
 
 Core references used by the calculations:
 
