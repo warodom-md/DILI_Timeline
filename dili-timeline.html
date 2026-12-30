@@ -1,5 +1,5 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="medlib" content="updated=N/A; checked=2026-10">
+<meta name="medlib" content="updated=2026-12-30; checked=2026-10">
 <title>LiverTox DILI Timeline</title>
 <!-- <bedside-library> -->
 <script id="bedside-library" data-path="gi/dili-timeline">
@@ -778,6 +778,38 @@ a.ref:hover .ref-n,a.ref:hover .ref-id{color:var(--accent)}
   #exportPrint .a4 svg{width:210mm;height:297mm;display:block}
   @page{size:A4;margin:0}
 }
+
+/* ---------- quick lookup ---------- */
+.viewsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.viewsw button,.lkmode button{min-height:44px;font-weight:700}
+.viewsw button.on,.lkmode button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wrap.v-look > section.panel:not(#lookup),.wrap.v-look > .cols{display:none}
+.wrap:not(.v-look) > #lookup{display:none}
+.lkmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px}
+#lookup [hidden]{display:none}
+#lookup input{width:100%}
+#lookup .chiprow{margin-bottom:9px}
+#lookup .chiprow button{min-height:38px}
+.lksug{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--rule-2);border-radius:12px;overflow:hidden}
+.lksug:empty{display:none}
+.lksug button{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:var(--surface)}
+.lksug button:last-child{border-bottom:0}
+.lksug small{display:block;color:var(--ink-3);font-weight:400}
+.lkpicked{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lkpicked:empty{display:none}
+.lkpicked button{min-height:38px;border-radius:999px}
+table.lk th,table.lk td{padding-left:13px;padding-right:8px}
+table.lk td{padding-top:11px;padding-bottom:11px}
+.lkname{font-weight:700;overflow-wrap:anywhere}
+.lkname small{display:block;font-weight:400;color:var(--ink-3)}
+.lkrate{display:flex;align-items:center;gap:7px}
+.lkkey{font-size:12.5px;color:var(--ink-3);line-height:1.9;padding:12px 16px 0}
+.lkkey .cat{margin-right:6px}
+.lkmsg{padding:14px 16px;color:var(--ink-2);font-size:13.5px}
+@media (max-width:720px){.wrap.v-look .masthead p{display:none}}
+@media (max-width:430px){.lkword{display:none}table.lk th,table.lk td{padding-left:10px;padding-right:6px}}
+@media (max-width:360px){table.lk{font-size:12.5px}table.lk th{font-size:11px}table.lk th,table.lk td{padding-left:8px;padding-right:3px}#lookup .panel-bd{padding:11px}}
+@media print{.wrap.v-look > section.panel{display:block}}
 </style>
 <style id="zth-style">
 .zth{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
@@ -837,6 +869,44 @@ th{font-size:11.5px;font-weight:600}
       <button type="button" class="srcbadge don" id="donBtn" data-donate-btn aria-haspopup="dialog" title="Support this guide" aria-label="Support this guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Donate</span></button>
     </div>
   </header>
+
+  <div class="viewsw no-print" role="group" aria-label="View">
+    <button type="button" data-view="lookup">Quick lookup</button>
+    <button type="button" data-view="case">Case timeline</button>
+  </div>
+
+  <!-- QUICK LOOKUP -->
+  <section class="panel no-print" id="lookup">
+    <div class="panel-hd panel-head">
+      <div>
+        <p class="eyebrow">Quick lookup</p>
+        <h2>Liver toxicity by drug</h2>
+      </div>
+    </div>
+    <div class="panel-bd">
+      <div class="lkmode" role="group" aria-label="Lookup direction">
+        <button type="button" data-lkmode="drugs">Check drugs</button>
+        <button type="button" data-lkmode="find">Find by liver injury</button>
+      </div>
+      <div id="lkDrugs">
+        <label for="lkInput">Add one or more drugs</label>
+        <input id="lkInput" type="search" placeholder="Generic or brand name" autocomplete="off">
+        <div class="lksug" id="lkSug"></div>
+        <div class="lkpicked" id="lkPicked"></div>
+      </div>
+      <div id="lkFind">
+        <p class="eyebrow">Usual injury pattern</p>
+        <div class="chiprow" id="lkPat" role="group" aria-label="Injury pattern"></div>
+        <p class="eyebrow">Likelihood</p>
+        <div class="chiprow" id="lkCat" role="group" aria-label="Likelihood category"></div>
+        <label for="lkQ">Drug or class</label>
+        <input id="lkQ" type="search" placeholder="e.g. statin, macrolide" autocomplete="off">
+      </div>
+    </div>
+    <div id="lkOut" aria-live="polite"></div>
+    <div class="lkkey" id="lkKey"></div>
+    <p class="disclaimer">Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; open LiverTox for the authoritative entry. A drug missing from this list is not a safe drug.</p>
+  </section>
 
   <!-- CASE DATA ENTRY -->
   <section class="panel no-print">
@@ -1128,7 +1198,7 @@ d("abacavir","Abacavir","Ziagen","Antiretroviral","A","Hepatocellular","","Hepat
 d("efavirenz","Efavirenz","Sustiva","Antiretroviral","A","Mixed","","Enzyme elevations are common; clinically apparent injury is documented but uncommon.");
 d("valacyclovir","Valacyclovir","Valtrex","Antiviral","C","Hepatocellular","","Rarely associated with clinically apparent injury.");
 /* Analgesics and rheumatology */
-d("acetaminophen","Acetaminophen","Paracetamol|Tylenol|APAP","Analgesic","A","Hepatocellular","","An intrinsic, dose-dependent hepatotoxin, not an idiosyncratic one; overdose is the commonest cause of acute liver failure in the West. R and latency logic below assume idiosyncratic injury and do not apply.");
+d("acetaminophen","Acetaminophen","Paracetamol|Tylenol|APAP|Percocet","Analgesic","A","Hepatocellular","","An intrinsic, dose-dependent hepatotoxin, not an idiosyncratic one; overdose is the commonest cause of acute liver failure in the West. R and latency logic below assume idiosyncratic injury and do not apply.");
 d("diclofenac","Diclofenac","Voltaren","NSAID","A","Hepatocellular","","The NSAID most often implicated in idiosyncratic hepatocellular injury, typically within one to six months.");
 d("ibuprofen","Ibuprofen","Advil|Motrin","NSAID","A","Hepatocellular","","Very rare clinically apparent injury given enormous exposure.");
 d("naproxen","Naproxen","Aleve|Naprosyn","NSAID","A","Hepatocellular","","Rare acute injury; occasional cholestatic cases.");
@@ -1192,7 +1262,7 @@ d("turmeric","Turmeric","Curcumin","Herbal supplement","B","Hepatocellular","","
 /* Common non-hepatotoxins, useful for exclusion */
 d("levothyroxine","Levothyroxine","Synthroid","Thyroid hormone","E","None","","No convincing evidence of clinically apparent liver injury.");
 d("gentamicin","Gentamicin","Garamycin","Aminoglycoside","E","None","","Nephrotoxic and ototoxic, but not a hepatotoxin.");
-d("oxycodone","Oxycodone","OxyContin|Percocet","Opioid","E","None","","Not hepatotoxic itself; combination products containing acetaminophen are the risk.");
+d("oxycodone","Oxycodone","OxyContin","Opioid","E","None","","Not hepatotoxic itself; combination products containing acetaminophen are the risk.");
 d("morphine","Morphine","MS Contin","Opioid","E","None","","No convincing evidence of idiosyncratic liver injury.");
 d("gabapentin","Gabapentin","Neurontin","Anticonvulsant","C","Mixed","","Isolated case reports only.");
 d("pregabalin","Pregabalin","Lyrica","Anticonvulsant","E","None","","Not considered a hepatotoxin.");
@@ -1420,8 +1490,8 @@ d("glucosamine","Glucosamine","Chondroitin","Dietary supplement","C","Hepatocell
 d("creatine","Creatine","","Dietary supplement","E","None","","Not linked to liver injury; raises creatinine without renal or hepatic damage.");
 
 const CAT_TEXT = {
-  A: "Well established cause of liver injury (more than 50 published cases)",
-  B: "Highly likely cause (12 to 50 published cases)",
+  A: "Well established cause of liver injury (50 or more published cases)",
+  B: "Highly likely cause (12 to 49 published cases)",
   C: "Probable cause (4 to 11 published cases)",
   D: "Possible cause (1 to 3 published cases)",
   E: "Unlikely cause — no convincing evidence of liver injury",
@@ -1522,13 +1592,24 @@ function matchAgent(name){
   const bare = raw.replace(/\s*\(.*\)\s*$/,"").trim();
   if(LOOKUP[raw]) hit = DB[LOOKUP[raw]];
   else if(LOOKUP[bare]) hit = DB[LOOKUP[bare]];
-  else if(bare.length >= 4){
-    for(let i = 0; i < LOOKUP_KEYS.length; i++){
-      if(LOOKUP_KEYS[i].indexOf(bare) === 0){ hit = DB[LOOKUP[LOOKUP_KEYS[i]]]; break; }
-    }
+  else {
+    const c = startsWithKeys(bare);
+    if(c.length === 1) hit = DB[c[0]];
   }
   MATCH_CACHE.set(raw, hit);
   return hit;
+}
+/* Drugs whose name or brand starts with what was typed. A short name is used only when exactly one fits. */
+function startsWithKeys(q){
+  const out = [];
+  if(q.length < 4) return out;
+  LOOKUP_KEYS.forEach(function(x){ if(x.indexOf(q) === 0 && out.indexOf(LOOKUP[x]) === -1) out.push(LOOKUP[x]); });
+  return out;
+}
+function severalFit(name){
+  if(matchAgent(name)) return "";
+  const c = startsWithKeys(name.trim().toLowerCase());
+  return c.length > 1 ? c.map(function(k){ return DB[k].g; }).join(", ") : "";
 }
 function chapterUrl(e){
   return e.nbk
@@ -1615,7 +1696,9 @@ function timingOf(dr, onset){
   const lat = dayDiff(start, on);
   if(stop && on > stop){
     const off = dayDiff(stop, on);
-    if(off <= 15) return { s:"warn", t:"Compatible", d:lat + " d from start, " + off + " d after stopping" };
+    const pat = patternOf(rValue(onset));
+    const win = (pat === "Cholestatic" || pat === "Mixed") ? 30 : 15;
+    if(off <= win) return { s:"warn", t:"Compatible", d:lat + " d from start, " + off + " d after stopping" };
     return { s:"mute", t:"Unlikely", d:"Onset " + off + " d after the drug was stopped" };
   }
   if(lat < 5)  return { s:"ser",  t:"Possible", d:"Short latency (" + lat + " d) — typical only on re-exposure" };
@@ -2327,6 +2410,8 @@ function addDrugFromForm(){
   if(!name){ toast("Enter an agent name."); return; }
   if(!start){ toast("A start date is required to place the exposure."); return; }
   if(stop && pd(stop) < pd(start)){ toast("The stop date falls before the start date."); return; }
+  const several = severalFit(name);
+  if(several){ toast("Type more of the name. It could be: " + several); return; }
   const e = matchAgent(name);
   const rec = { id: editDrug || uid(), name: e ? e.g : name, start: start, stop: stop || "" };
   if(editDrug){
@@ -2351,6 +2436,8 @@ function echoDrug(){
   if(e){
     el.innerHTML = '<b style="color:var(--ink-2)">' + esc(e.g) + '</b> — ' + esc(e.cls) +
       ' · LiverTox category ' + e.cat + ' · typically ' + (e.pat === "None" ? "no liver injury" : e.pat.toLowerCase()) + '.';
+  } else if(severalFit(document.getElementById("drugName").value)){
+    el.textContent = "Which one? " + severalFit(document.getElementById("drugName").value);
   } else {
     el.textContent = "Leave the stop date empty for an agent still being taken.";
   }
@@ -2410,7 +2497,7 @@ const SAMPLES = {
            ["2025-03-12",520,300,150,110,9.1,3.4,1.5],["2025-04-05",120,80,120,70,3.0,3.8,1.1],
            ["2025-05-10",38,30,95,45,1.1,4.2,1.0]] }
 };
-function loadSample(key){
+function loadSample(key, quiet){
   const s = SAMPLES[key];
   if(!s) return;
   S = blankCase();
@@ -2421,7 +2508,7 @@ function loadSample(key){
   });
   syncForm();
   render();
-  toast("Loaded: " + s.name);
+  if(!quiet) toast("Loaded: " + s.name);
 }
 function syncForm(){
   document.getElementById("caseId").value = S.caseId || "";
@@ -3059,6 +3146,7 @@ function toggleDbRow(row){
 function useAgent(k){
   const e = DB[k];
   if(!e) return;
+  if(document.querySelector(".wrap.v-look")){ lkAdd(k); LK.mode = "drugs"; closeDb(); renderLookup(); toast(e.g + " added to the lookup."); return; }
   document.getElementById("drugName").value = label(e);
   echoDrug();
   closeDb();
@@ -3157,6 +3245,153 @@ function initTheme(){
   });
 }
 
+/* ============================================================
+   Quick lookup: drugs -> liver toxicity, and liver injury -> drugs
+   ============================================================ */
+const LK = { mode:"drugs", picked:[], pat:"all", cat:"all", q:"", open:new Set(), typed:{} };
+const CAT_SHORT = { A:"Well established", B:"Highly likely", C:"Probable", D:"Possible", E:"Unlikely" };
+/* Brands that hold more than one drug in this list */
+const COMBOS = { percocet:["acetaminophen","oxycodone"] };
+function lkPatName(p){ return p === "None" ? "No injury" : p; }
+function lkByRisk(a, b){ return DB[a].cat.localeCompare(DB[b].cat) || DB[a].g.localeCompare(DB[b].g); }
+function lkHas(e, q){
+  return [e.g, e.cls].concat(e.a).some(function(x){ return x.toLowerCase().indexOf(q) > -1; });
+}
+function lkSuggest(q){
+  if(q.length < 2) return [];
+  const rank = function(k){
+    const e = DB[k];
+    if([e.g].concat(e.a).some(function(x){ return x.toLowerCase() === q; })) return 0;
+    if([e.g].concat(e.a).some(function(x){ return x.toLowerCase().indexOf(q) === 0; })) return 1;
+    return 2;
+  };
+  return Object.keys(DB).filter(function(k){ return lkHas(DB[k], q); })
+    .sort(function(a, b){ return rank(a) - rank(b) || DB[a].g.localeCompare(DB[b].g); }).slice(0, 8);
+}
+function lkRenderSug(){
+  const q = document.getElementById("lkInput").value.trim().toLowerCase();
+  const keys = lkSuggest(q);
+  document.getElementById("lkSug").innerHTML = keys.length ? keys.map(function(k){
+    const e = DB[k];
+    return '<button type="button" data-lkadd="' + k + '"><span class="cat ' + e.cat + '">' + e.cat + '</span><span>' +
+      esc(e.g) + '<small>' + esc(e.a.concat(e.cls).join(", ")) + '</small></span></button>';
+  }).join("") : (q.length < 2 ? "" : '<div class="lkmsg">“' + esc(q) + '” is not among the ' + Object.keys(DB).length +
+    ' drugs here. That does not mean it is safe. <a href="' + chapterUrl({ g:q, nbk:"" }) + '" target="_blank" rel="noopener">Search LiverTox &#8599;</a></div>');
+}
+function lkAdd(k, typed){
+  if(LK.picked.indexOf(k) === -1) LK.picked.push(k);
+  if(typed) LK.typed[k] = typed;
+}
+function lkPick(k){
+  const input = document.getElementById("lkInput");
+  const q = input.value.trim().toLowerCase();
+  if(COMBOS[q]) COMBOS[q].forEach(function(x){ lkAdd(x, "in " + q.charAt(0).toUpperCase() + q.slice(1)); });
+  else lkAdd(k);
+  input.value = "";
+  LK.mode = "drugs";
+  renderLookup();
+}
+function lkRow(k){
+  const e = DB[k], open = LK.open.has(k);
+  return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
+    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + '</td>' +
+    '<td><span class="lkrate"><span class="cat ' + e.cat + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
+    '<td>' + lkPatName(e.pat) + '</td></tr>' +
+    '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
+      '<p class="why"><b>' + e.cat + ':</b> ' + esc(CAT_TEXT[e.cat]) + '. ' + esc(e.cls) + (e.a.length ? ' · ' + esc(e.a.join(", ")) : '') + '</p>' +
+      '<p class="sum">' + esc(e.s) + '</p>' +
+      '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>' +
+      '<p class="sum"><button type="button" data-lkcase="' + k + '">Add to case timeline</button></p></td></tr>';
+}
+function lkChips(id, opts, on){
+  document.getElementById(id).innerHTML = opts.map(function(o){
+    return '<button type="button" data-v="' + o[0] + '" class="' + (on === o[0] ? "on" : "") + '" aria-pressed="' + (on === o[0]) + '">' + o[1] + '</button>';
+  }).join("");
+}
+function renderLookup(){
+  const find = LK.mode === "find";
+  document.querySelectorAll("[data-lkmode]").forEach(function(b){
+    const on = b.getAttribute("data-lkmode") === LK.mode;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+  document.getElementById("lkDrugs").hidden = find;
+  document.getElementById("lkFind").hidden = !find;
+  lkRenderSug();
+  document.getElementById("lkPicked").innerHTML = LK.picked.map(function(k){
+    return '<button type="button" data-lkdrop="' + k + '" aria-label="Remove ' + esc(DB[k].g) + '">' + esc(DB[k].g) + ' &times;</button>';
+  }).join("") + (LK.picked.length > 1 ? '<button type="button" data-lkdrop="*">Clear all</button>' : '');
+  lkChips("lkPat", [["all","All"],["Hepatocellular","Hepatocellular"],["Cholestatic","Cholestatic"],["Mixed","Mixed"],["None","No injury"]], LK.pat);
+  lkChips("lkCat", [["all","All"],["A","A"],["B","B"],["C","C"],["D","D"],["E","E"]], LK.cat);
+  const q = LK.q.trim().toLowerCase();
+  const keys = (find ? Object.keys(DB).filter(function(k){
+    const e = DB[k];
+    return (LK.pat === "all" || e.pat === LK.pat) && (LK.cat === "all" || e.cat === LK.cat) && (!q || lkHas(e, q));
+  }) : LK.picked.slice()).sort(lkByRisk);
+  document.getElementById("lkOut").innerHTML = keys.length
+    ? (find ? '<p class="lkmsg">' + keys.length + ' drug' + (keys.length === 1 ? "" : "s") + ', strongest likelihood first. Tap a row for details.</p>' : '') +
+      '<div class="tablewrap"><table class="lk"><thead><tr><th>Drug</th><th>Likelihood</th><th>Usual pattern</th></tr></thead><tbody>' + keys.map(lkRow).join("") + '</tbody></table></div>'
+    : '<p class="lkmsg">' + (find ? "No drug in this list matches. That does not mean none causes it." : "Add a drug to see its likelihood of causing liver injury and its usual pattern.") + '</p>';
+  document.getElementById("lkKey").innerHTML = ["A","B","C","D","E"].map(function(c){
+    return '<div><span class="cat ' + c + '">' + c + '</span>' + esc(CAT_TEXT[c]) + '</div>';
+  }).join("");
+}
+function setView(v){
+  document.querySelector(".wrap").classList.toggle("v-look", v === "lookup");
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    const on = b.getAttribute("data-view") === v;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+  if(v === "case") renderChart();
+}
+function initLookup(){
+  const box = document.getElementById("lookup"), input = document.getElementById("lkInput");
+  document.querySelector(".viewsw").addEventListener("click", function(ev){
+    const b = ev.target.closest("[data-view]");
+    if(b) setView(b.getAttribute("data-view"));
+  });
+  input.addEventListener("input", lkRenderSug);
+  input.addEventListener("keydown", function(ev){
+    if(ev.key !== "Enter") return;
+    ev.preventDefault();
+    const q = input.value.trim().toLowerCase();
+    const e = matchAgent(q);
+    const near = lkSuggest(q);
+    if(e) lkPick(e.key);
+    else if(near.length === 1) lkPick(near[0]);
+  });
+  document.getElementById("lkQ").addEventListener("input", function(ev){ LK.q = ev.target.value; renderLookup(); });
+  box.addEventListener("click", function(ev){
+    const t = ev.target.closest("button,a,tr.agrow");
+    if(!t) return;
+    const at = function(n){ return t.getAttribute(n); };
+    if(at("data-lkmode")){ LK.mode = at("data-lkmode"); renderLookup(); }
+    else if(at("data-lkadd")) lkPick(at("data-lkadd"));
+    else if(at("data-lkdrop")){
+      const k = at("data-lkdrop");
+      LK.picked = k === "*" ? [] : LK.picked.filter(function(x){ return x !== k; });
+      renderLookup();
+    }
+    else if(at("data-v")){
+      LK[t.parentElement.id === "lkPat" ? "pat" : "cat"] = at("data-v");
+      renderLookup();
+    }
+    else if(at("data-lkcase")){ setView("case"); useAgent(at("data-lkcase")); }
+    else if(at("data-lkrow")){
+      const k = at("data-lkrow");
+      if(LK.open.has(k)) LK.open.delete(k); else LK.open.add(k);
+      toggleAgentRow(t);
+    }
+  });
+  box.addEventListener("keydown", function(ev){
+    const row = ev.target.closest("tr.agrow");
+    if(!row || (ev.key !== "Enter" && ev.key !== " ") || ev.target !== row) return;
+    ev.preventDefault();
+    row.click();
+  });
+  renderLookup();
+  setView("lookup");
+}
+
 function init(){
   initTheme();
   buildLookup();
@@ -3174,7 +3409,7 @@ function init(){
     return '<option value="' + k + '">' + esc(SAMPLES[k].name) + '</option>';
   }).join("");
 
-  if(!load()) { loadSample("tb"); } else { syncForm(); render(); }
+  if(!load()) { loadSample("tb", true); } else { syncForm(); render(); }
 
   document.getElementById("loadSample").addEventListener("click", function(){ loadSample(sel.value); });
   document.getElementById("clearAll").addEventListener("click", function(){
@@ -3292,6 +3527,7 @@ function init(){
   });
 }
 init();
+initLookup();
 </script>
 
 <div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
@@ -3299,6 +3535,19 @@ init();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {
+  "version": "v1.8.0",
+  "date": "December 30, 2026",
+  "features": [
+   "Quick lookup, now the first screen: add drugs to see each one’s LiverTox likelihood and usual injury pattern, or list drugs by pattern, likelihood or class. The case timeline is one tap away."
+  ],
+  "bugs": [
+   "Percocet was shown as not hepatotoxic. It contains acetaminophen and now shows it.",
+   "A short drug name was silently read as the first drug starting with it. It is now accepted only when one drug fits.",
+   "Cholestatic and mixed injury starting 16 to 30 days after stopping a drug is now “Compatible”, not “Unlikely”.",
+   "Category A and B case counts now read 50 or more, and 12 to 49."
+  ]
+ },
  {
   "version": "v1.7.2",
   "date": "December 24, 2026",

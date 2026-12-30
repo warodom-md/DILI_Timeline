@@ -19,13 +19,14 @@ the LiverTox record, your hospital's protocols, clinical judgement or formal RUC
   does not squash the period that matters.
 - **Onset marker.** A dashed line at the first draw meeting the biochemical threshold for DILI
   (ALT ≥5× ULN, or ALP ≥2× ULN, or ALT ≥3× with bilirubin ≥2×), which is what makes latency readable.
-- **Per agent:** latency, a CIOMS/RUCAM timing verdict (5–90 days compatible; onset ≤15 days after stopping
+- **Per agent:** latency, a CIOMS/RUCAM timing verdict (5–90 days compatible; onset ≤15 days after stopping (≤30 if cholestatic or mixed)
   still counts), dechallenge (≥50% fall in the leading analyte after the drug stopped), and whether the
   patient's injury pattern matches the agent's typical one.
 - **R value computed at onset**, not only on the latest draw, with the hepatocellular / mixed / cholestatic
   zones drawn as its own panel. Hy's Law and coagulopathy-with-jaundice are flagged.
 - **Editable upper limits of normal** — every R value, threshold and Hy's Law check recalculates from your
   own laboratory's limits.
+- **Quick lookup:** add drugs to see their likelihood and usual injury pattern, or list drugs by pattern, likelihood or class.
 - **310 LiverTox agents** with likelihood category (A–E) and typical injury pattern, searchable by generic
   name, brand name, drug class or pattern.
 - **A4 report export** — page one the timeline and both data tables, page two the assessment and references —
