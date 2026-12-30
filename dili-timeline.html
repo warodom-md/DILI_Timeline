@@ -973,13 +973,13 @@ th{font-size:11.5px;font-weight:600}
         <p class="eyebrow">Add liver chemistry</p>
         <div class="f-lab" style="margin-top:9px">
           <div><label for="labDate">Date</label><input type="date" id="labDate"></div>
-          <div><label for="labAlt">ALT</label><input type="number" id="labAlt" step="1" placeholder="U/L"></div>
-          <div><label for="labAst">AST</label><input type="number" id="labAst" step="1" placeholder="U/L"></div>
-          <div><label for="labAlp">ALP</label><input type="number" id="labAlp" step="1" placeholder="U/L"></div>
-          <div><label for="labGgt">GGT</label><input type="number" id="labGgt" step="1" placeholder="U/L"></div>
-          <div><label for="labTbil">Bilirubin</label><input type="number" id="labTbil" step="0.1" placeholder="mg/dL"></div>
-          <div><label for="labAlb">Albumin</label><input type="number" id="labAlb" step="0.1" placeholder="g/dL"></div>
-          <div><label for="labInr">INR</label><input type="number" id="labInr" step="0.01" placeholder="ratio"></div>
+          <div><label for="labAlt">ALT</label><input type="number" id="labAlt" min="0" step="1" placeholder="U/L"></div>
+          <div><label for="labAst">AST</label><input type="number" id="labAst" min="0" step="1" placeholder="U/L"></div>
+          <div><label for="labAlp">ALP</label><input type="number" id="labAlp" min="0" step="1" placeholder="U/L"></div>
+          <div><label for="labGgt">GGT</label><input type="number" id="labGgt" min="0" step="1" placeholder="U/L"></div>
+          <div><label for="labTbil">Bilirubin</label><input type="number" id="labTbil" min="0" step="0.1" placeholder="mg/dL"></div>
+          <div><label for="labAlb">Albumin</label><input type="number" id="labAlb" min="0" step="0.1" placeholder="g/dL"></div>
+          <div><label for="labInr">INR</label><input type="number" id="labInr" min="0" step="0.01" placeholder="ratio"></div>
         </div>
         <p class="hint">A date plus any one value is enough. Blank fields stay blank rather than plotting as zero.</p>
         <div class="btnrow" style="margin-top:10px">
@@ -1704,7 +1704,7 @@ function sortedDrugs(){
 }
 
 function rValue(l){
-  if(l.alt === null || l.alp === null || !l.alt || !l.alp) return null;
+  if(!(l.alt > 0) || !(l.alp > 0)) return null; /* also drops negatives in a case saved earlier */
   const r = (l.alt / S.uln.alt) / (l.alp / S.uln.alp);
   return isFinite(r) ? r : null;
 }
@@ -2519,6 +2519,7 @@ function addLabFromForm(){
     tbil: readNum("labTbil"), alb: readNum("labAlb"), inr: readNum("labInr") };
   const any = ANALYTES.some(function(a){ return rec[a.k] !== null; });
   if(!any){ toast("Enter at least one value alongside the date."); return; }
+  if(ANALYTES.some(function(a){ return rec[a.k] < 0; })){ toast("Lab values cannot be negative."); return; }
   if(editLab){
     S.labs = S.labs.map(function(x){ return x.id === editLab ? rec : x; });
   } else {
@@ -3613,6 +3614,14 @@ initLookup();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {
+  "version": "v1.8.1",
+  "date": "December 31, 2026",
+  "features": [],
+  "bugs": [
+   "The lab form now refuses negative values. A negative ALT or ALP could be read as “Cholestatic”."
+  ]
+ },
  {
   "version": "v1.8.0",
   "date": "December 30, 2026",
