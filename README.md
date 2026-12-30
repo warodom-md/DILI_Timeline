@@ -19,15 +19,17 @@ the LiverTox record, your hospital's protocols, clinical judgement or formal RUC
   does not squash the period that matters.
 - **Onset marker.** A dashed line at the first draw meeting the biochemical threshold for DILI
   (ALT ≥5× ULN, or ALP ≥2× ULN, or ALT ≥3× with bilirubin ≥2×), which is what makes latency readable.
-- **Per agent:** latency, a CIOMS/RUCAM timing verdict (5–90 days compatible; onset ≤15 days after stopping
+- **Per agent:** latency, a CIOMS/RUCAM timing verdict (5–90 days compatible; onset ≤15 days after stopping (≤30 if cholestatic or mixed)
   still counts), dechallenge (≥50% fall in the leading analyte after the drug stopped), and whether the
   patient's injury pattern matches the agent's typical one.
 - **R value computed at onset**, not only on the latest draw, with the hepatocellular / mixed / cholestatic
   zones drawn as its own panel. Hy's Law and coagulopathy-with-jaundice are flagged.
 - **Editable upper limits of normal** — every R value, threshold and Hy's Law check recalculates from your
   own laboratory's limits.
-- **310 LiverTox agents** with likelihood category (A–E) and typical injury pattern, searchable by generic
-  name, brand name, drug class or pattern.
+- **Quick lookup:** add drugs to see their likelihood and usual injury pattern, or list drugs by pattern, likelihood or class.
+- **1,510 agents** with LiverTox likelihood category (A–E, E*, [HD]), searchable by generic name, brand
+  name, drug class or pattern. Injury patterns are taken from LiverTox
+  chapter text and case examples (N/A where it states none; "no injury" for category E).
 - **A4 report export** — page one the timeline and both data tables, page two the assessment and references —
   as a real PDF or two JPGs; plus CSV of the raw case data.
 - Colour-coded folding sections, light and dark themes, phone layout.
@@ -36,10 +38,11 @@ Tap the version badge next to the title for the changelog.
 
 ## Citations and what is missing
 
-Likelihood categories and injury patterns are **condensed from LiverTox, not quoted**. Of the 310 agents,
-**9 link to a verified NCBI Bookshelf chapter id**; the rest resolve through LiverTox search and are marked
-**N/A · search** rather than being dressed up as a citation. The References panel states this coverage for
-the case on screen and for the whole set. Open the linked chapter for the authoritative entry.
+Likelihood categories come from the [LiverTox master list](https://www.ncbi.nlm.nih.gov/books/NBK571102/)
+(list updated January 30, 2026). Six agents are not in it and say so: ampicillin-sulbactam, fusidic acid,
+colistin, carbimazole, agomelatine and creatine. The list has no injury patterns: those come from the
+Hepatotoxicity text and case examples of each drug or drug-class chapter, read December 30, 2026. **1,502 agents link to their LiverTox drug or drug-class page**; the other 8 resolve through LiverTox search
+and are marked **N/A · search**. Brand names for drugs without one come from the same master list and are mostly US names. Drugs without a written summary show sentences copied from their LiverTox page (public domain). Open the linked chapter for the authoritative entry.
 
 Core references used by the calculations:
 
