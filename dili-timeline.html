@@ -2451,6 +2451,7 @@ function renderAgentTable(){
           '<a href="' + url + '" target="_blank" rel="noopener">' +
             (e ? 'LiverTox: ' + esc(e.g) + (e.nbk ? ' &middot; NBK' + e.nbk : '') : 'Search LiverTox for ' + esc(dr.name)) +
             ' &#8599;</a>' +
+          (e ? '<p class="sum no-print" style="margin-top:9px"><button type="button" data-tolk="' + e.key + '">See in Quick lookup</button></p>' : '') +
         '</td></tr>';
     }).join("") + '</tbody>';
 }
@@ -2594,24 +2595,63 @@ function keepForUndo(){
 }
 function dropUndo(){ UNDO = null; document.getElementById("undoClear").hidden = true; }
 
-/* Drugs sent over from Quick lookup wait here for their dates; a start date is never filled in for them. */
-let PENDING = [];
+/* The two views share one drug list. Case drugs show in Quick lookup; drugs picked there wait here for their dates,
+   and a start date is never filled in for them. LINKED: came from the case. SKIP: waiting drugs that were cancelled. HIDE: case drugs taken off the lookup. */
+let PENDING = [], LINKED = new Set();
+const SKIP = new Set(), HIDE = new Set();
+function caseKeys(){
+  const out = [];
+  S.drugs.forEach(function(d){ const e = matchAgent(d.name); if(e && out.indexOf(e.key) === -1) out.push(e.key); });
+  return out;
+}
+/* A built-in example is not a patient, so its drugs stay out of the lookup. */
+function isExample(){
+  return Object.keys(SAMPLES).some(function(n){ const x = SAMPLES[n];
+    return x.caseId === S.caseId && x.drugs.map(function(r){ return r[0]; }).join() === S.drugs.map(function(d){ return d.name; }).join(); });
+}
+function syncViews(){
+  const have = caseKeys(), mine = isExample() ? [] : have;
+  LK.picked = LK.picked.filter(function(k){ return !LINKED.has(k) || mine.indexOf(k) > -1; });
+  mine.forEach(function(k){ if(LK.picked.indexOf(k) === -1 && !HIDE.has(k)) LK.picked.push(k); });
+  LINKED = new Set(mine);
+  const next = LK.picked.filter(function(k){ return have.indexOf(k) === -1 && !SKIP.has(k); });
+  if(next.join() !== PENDING.join()){ PENDING = next; renderPending(); }
+}
 function sendToCase(keys){
-  const have = S.drugs.map(function(d){ return d.name; });
-  PENDING = keys.filter(function(k){ return DB[k] && have.indexOf(DB[k].g) === -1; });
-  setView("case"); foldEntry(false); renderPending();
-  if(!PENDING.length){ toast("These drugs are already in the case."); return; }
-  document.getElementById("pending").scrollIntoView({ block:"start", behavior:"smooth" });
+  const have = caseKeys(), wait = keys.filter(function(k){ return DB[k] && have.indexOf(k) === -1; });
+  wait.forEach(function(k){ lkAdd(k); });
+  setView("case");
+  if(!wait.length){ toast(keys.length === 1 ? DB[keys[0]].g + " is already in the case." : "These drugs are already in the case."); return; }
+  foldEntry(false);
+  (wait.length === 1 && document.querySelector('[data-pk="' + wait[0] + '"]') || document.getElementById("pending")).scrollIntoView({ block:"center", behavior:"smooth" });
+}
+/* From a drug in one view to the same drug in the other */
+function showInCase(k){
+  setView("case");
+  const d = S.drugs.filter(function(x){ const e = matchAgent(x.name); return e && e.key === k; })[0];
+  const row = d && document.querySelector('[data-ag="' + d.id + '"]');
+  if(row){ row.scrollIntoView({ block:"center", behavior:"smooth" }); row.focus({ preventScroll:true }); }
+}
+function showInLookup(k){
+  HIDE.delete(k); LK.mode = "drugs"; LK.open.add(k);
+  if(LK.picked.indexOf(k) === -1) LK.picked.push(k);
+  setView("lookup");
+  const row = document.querySelector('[data-lkrow="' + k + '"]');
+  if(row){ row.scrollIntoView({ block:"start", behavior:"smooth" }); row.focus({ preventScroll:true }); }
 }
 function renderPending(){
   const el = document.getElementById("pending");
+  const typed = {};   /* dates already typed stay when the list changes */
+  el.querySelectorAll(".pend").forEach(function(r){ typed[r.getAttribute("data-pk")] = [r.querySelector("[data-ps]").value, r.querySelector("[data-pt]").value]; });
   el.hidden = !PENDING.length;
-  el.innerHTML = !PENDING.length ? "" : '<p class="hint">From your lookup. Give each drug a start date; leave “Stopped” empty if it is still taken.</p>' +
+  el.innerHTML = !PENDING.length ? "" : '<p class="hint">From your lookup. Give each drug a start date; leave “Stopped” empty if it is still taken.' + (isExample() ? ' <b>An example case is open: press Clear case first to start your own.</b>' : '') + '</p>' +
     PENDING.map(function(k){
       return '<fieldset class="pend" data-pk="' + k + '"><legend>' + esc(DB[k].g) + '</legend>' +
         '<label>Started<input type="date" data-ps></label><label>Stopped<input type="date" data-pt></label></fieldset>';
     }).join("") +
     '<div class="btnrow" style="margin:10px 0 14px"><button type="button" class="primary" id="addPending">Add these exposures</button><button type="button" id="dropPending">Cancel</button></div>';
+  el.querySelectorAll(".pend").forEach(function(r){ const t = typed[r.getAttribute("data-pk")];
+    if(t){ r.querySelector("[data-ps]").value = t[0]; r.querySelector("[data-pt]").value = t[1]; } });
 }
 function addPendingDrugs(){
   const rows = Array.prototype.slice.call(document.querySelectorAll("#pending .pend"));
@@ -3515,6 +3555,7 @@ function lkRenderSug(){
     ' drugs here. That does not mean it is safe. <a href="' + chapterUrl({ g:q, nbk:"" }) + '" target="_blank" rel="noopener">Search LiverTox &#8599;</a></div>');
 }
 function lkAdd(k, typed){
+  SKIP.delete(k); HIDE.delete(k);
   if(LK.picked.indexOf(k) === -1) LK.picked.push(k);
   if(typed) LK.typed[k] = typed;
 }
@@ -3528,9 +3569,9 @@ function lkPick(k){
   renderLookup();
 }
 function lkRow(k){
-  const e = DB[k], open = LK.open.has(k);
+  const e = DB[k], open = LK.open.has(k), inCase = LINKED.has(k);
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
-    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + '</td>' +
+    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + (inCase ? '<small>In case timeline</small>' : '') + '</td>' +
     '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
     '<td>' + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
     '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
@@ -3540,7 +3581,7 @@ function lkRow(k){
       (e.s && e.cat !== "N/A" ? '<p class="sum">' + esc(e.s) + '</p>' : '') +
       (patBasis(e) || e.cat === "N/A" ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') +
       infoRows(e) +
-      '<p class="sum"><button type="button" data-lkcase="' + k + '">Add to case timeline</button></p></td></tr>';
+      '<p class="sum"><button type="button" data-lk' + (inCase ? 'show' : 'case') + '="' + k + '">' + (inCase ? 'See in case timeline' : 'Add to case timeline') + '</button></p></td></tr>';
 }
 function lkChips(id, opts, on){
   document.getElementById(id).innerHTML = opts.map(function(o){
@@ -3558,7 +3599,7 @@ function renderLookup(){
   lkRenderSug();
   document.getElementById("lkPicked").innerHTML = LK.picked.map(function(k){
     return '<button type="button" data-lkdrop="' + k + '" aria-label="Remove ' + esc(DB[k].g) + '">' + esc(DB[k].g) + ' &times;</button>';
-  }).join("") + (LK.picked.length > 1 ? '<button type="button" data-lktocase="1">Add all to case timeline</button><button type="button" data-lkdrop="*">Clear all</button>' : '');
+  }).join("") + (LK.picked.length > 1 ? (LK.picked.some(function(k){ return !LINKED.has(k); }) ? '<button type="button" data-lktocase="1">Add all to case timeline</button>' : '') + '<button type="button" data-lkdrop="*">Clear all</button>' : '');
   lkChips("lkPat", [["all","All"],["Hepatocellular","Hepatocellular"],["Cholestatic","Cholestatic"],["Mixed","Mixed"],["None","No injury"]], LK.pat);
   lkChips("lkCat", [["all","All"]].concat(CAT_ORDER.map(function(c){ return [c, c]; })), LK.cat);
   const q = LK.q.trim().toLowerCase();
@@ -3572,6 +3613,8 @@ function renderLookup(){
       (find && !LK.all ? keys.slice(0, 100) : keys).map(lkRow).join("") + '</tbody></table></div>' +
       (find && !LK.all && keys.length > 100 ? '<p class="sum"><button type="button" data-lkall="1">Show all ' + keys.length + ' drugs</button></p>' : '')
     : '<p class="lkmsg">' + (find ? "No drug in this list matches. That does not mean none causes it." : "Add a drug to see its likelihood of causing liver injury and its usual pattern.") + '</p>';
+  const other = find || isExample() ? [] : S.drugs.filter(function(d){ return !matchAgent(d.name); }).map(function(d){ return d.name; });
+  if(other.length) document.getElementById("lkOut").insertAdjacentHTML("beforeend", '<p class="lkmsg">Also in the case, not in LiverTox database: ' + esc(other.join(", ")) + '.</p>');
   document.getElementById("lkKey").innerHTML = CAT_ORDER.map(function(c){
     return '<div><span class="cat ' + catCls(c) + '">' + c + '</span>' + esc(CAT_TEXT[c]) + '</div>';
   }).join("") + '<div>[HD] after a letter: the injury is from high doses.</div>' +
@@ -3590,7 +3633,9 @@ function setView(v){
     const on = b.getAttribute("data-view") === v;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   });
-  if(v === "case"){ renderChart(); foldEntry(S.labs.length > 0); }
+  syncViews();
+  if(v === "case"){ renderPending(); renderChart(); foldEntry(S.labs.length > 0 && !PENDING.length); }
+  else renderLookup();
 }
 function initLookup(){
   const box = document.getElementById("lookup"), input = document.getElementById("lkInput");
@@ -3618,6 +3663,9 @@ function initLookup(){
     else if(at("data-lkadd")) lkPick(at("data-lkadd"));
     else if(at("data-lkdrop")){
       const k = at("data-lkdrop");
+      const kept = LK.picked.filter(function(x){ return (k === "*" || x === k) && LINKED.has(x); });
+      kept.forEach(function(x){ HIDE.add(x); });
+      if(kept.length) toast("Removed from the lookup only. Still in the case timeline.");
       LK.picked = k === "*" ? [] : LK.picked.filter(function(x){ return x !== k; });
       renderLookup();
     }
@@ -3627,7 +3675,8 @@ function initLookup(){
       renderLookup();
     }
     else if(at("data-lktocase")){ sendToCase(LK.picked); }
-    else if(at("data-lkcase")){ setView("case"); foldEntry(false); useAgent(at("data-lkcase")); }
+    else if(at("data-lkcase")){ sendToCase([at("data-lkcase")]); }
+    else if(at("data-lkshow")){ showInCase(at("data-lkshow")); }
     else if(at("data-lkrow")){
       const k = at("data-lkrow");
       if(LK.open.has(k)) LK.open.delete(k); else LK.open.add(k);
@@ -3663,17 +3712,18 @@ function init(){
 
   if(!load()) { loadSample("tb", true); } else { syncForm(); render(); }
 
-  document.getElementById("loadSample").addEventListener("click", function(){ if(!SAMPLES[sel.value]) return; keepForUndo(); PENDING = []; renderPending(); loadSample(sel.value); });
+  document.getElementById("loadSample").addEventListener("click", function(){ if(!SAMPLES[sel.value]) return; keepForUndo(); PENDING.forEach(function(k){ SKIP.add(k); }); loadSample(sel.value); syncViews(); });
   document.getElementById("clearAll").addEventListener("click", function(){
-    keepForUndo(); S = blankCase(); PENDING = []; renderPending(); resetDrugForm(); resetLabForm(); syncForm(); render(); foldEntry(false); toast("Case cleared.");
+    if(!isExample()) PENDING.forEach(function(k){ SKIP.add(k); });   /* a new patient does not inherit the last one's waiting drugs */
+    keepForUndo(); S = blankCase(); HIDE.clear(); syncViews(); renderPending(); resetDrugForm(); resetLabForm(); syncForm(); render(); foldEntry(false); toast("Case cleared.");
   });
   document.getElementById("undoClear").addEventListener("click", function(){
     if(!UNDO) return;
-    S = UNDO; dropUndo(); resetDrugForm(); resetLabForm(); syncForm(); render(); toast("Case restored.");
+    S = UNDO; dropUndo(); resetDrugForm(); resetLabForm(); syncForm(); render(); syncViews(); toast("Case restored.");
   });
   document.getElementById("pending").addEventListener("click", function(ev){
     if(ev.target.id === "addPending") addPendingDrugs();
-    if(ev.target.id === "dropPending"){ PENDING = []; renderPending(); }
+    if(ev.target.id === "dropPending"){ PENDING.forEach(function(k){ SKIP.add(k); }); PENDING = []; renderPending(); }
   });
   document.getElementById("addDrug").addEventListener("click", addDrugFromForm);
   document.getElementById("addLab").addEventListener("click", addLabFromForm);
@@ -3716,6 +3766,7 @@ function init(){
       document.getElementById("drugName").focus();
       document.getElementById("drugName").scrollIntoView({ block:"center", behavior:"smooth" });
     }
+    if(b.getAttribute("data-tolk")) showInLookup(b.getAttribute("data-tolk"));
     if(xd){ S.drugs = S.drugs.filter(function(x){ return x.id !== xd; }); if(editDrug === xd) resetDrugForm(); render(); }
     if(el2){
       const l = S.labs.find(function(x){ return x.id === el2; });
@@ -3811,6 +3862,7 @@ const changelogData=[
    "56 drugs with no usual pattern now show what LiverTox describes (such as sinusoidal obstruction, decompensation or hepatitis B reactivation) in place of N/A.",
    "Every likelihood rating now comes from the drug’s own LiverTox page. The master list (January 30, 2026) only decides which drugs are listed. Drugs not on it (agomelatine, carbimazole, colistin, creatine, fusidic acid) now show N/A, \u201cNot in LiverTox database\u201d.",
    "Corrected: ampicillin-sulbactam is rated C (cholestatic) from its LiverTox page, and testosterone is rated E (master list). Sulfinpyrazone shows N/A: the A on the master list looks like a mistake. Estriol and estrone no longer show a summary from another drug’s page. Drug details now list brand, primary and secondary class, latency, severity and the date LiverTox last updated the page.",
+   "Quick lookup and Case timeline now share one drug list: drugs in your case appear in the lookup, and drugs you look up wait in the case for a start date. Each drug has a button to the other view.",
    "Every drug page in LiverTox read again: 58 summaries corrected, 82 missing ones added, 12 brand names added, and drug class labels fixed.",
    "75 ratings changed to match the page. Where a page rates a drug class as a whole, or gives no rating, the drug says so.",
    "38 more drugs (such as Ba Jiao Lian and the CFTR drugs) show the enzyme changes LiverTox describes in place of N/A. Kombucha tea shows the usnic acid pattern; cardarine, ibutamoren and stenabolic show the SARM pattern. CFTR triple therapy now shows its boxed warning and liver test schedule."
