@@ -833,6 +833,7 @@ table.lk th,table.lk td{padding-left:13px;padding-right:8px}
 table.lk td{padding-top:11px;padding-bottom:11px}
 .lkname{font-weight:700;overflow-wrap:anywhere}
 .lkname small{display:block;font-weight:400;color:var(--ink-3)}
+.lkgo{display:block;margin-top:7px;min-height:40px;padding:6px 12px;font-size:13px;white-space:nowrap}
 .patbasis{display:block;font-size:11.5px;color:var(--ink-3)}
 .lkrate{display:flex;align-items:center;gap:7px}
 .lkkey{font-size:12.5px;color:var(--ink-3);line-height:1.9;padding:12px 16px 0}
@@ -841,7 +842,7 @@ table.lk td{padding-top:11px;padding-bottom:11px}
 .lkmsg{padding:14px 16px;color:var(--ink-2);font-size:13.5px}
 @media (max-width:720px){.wrap.v-look .masthead p{display:none}}
 @media (max-width:430px){.lkword{display:none}table.lk th,table.lk td{padding-left:10px;padding-right:6px}.lkname{width:40%}}
-@media (max-width:360px){table.lk{font-size:12.5px}table.lk th{font-size:11px}table.lk th,table.lk td{padding-left:8px;padding-right:3px}#lookup .panel-bd{padding:11px}}
+@media (max-width:360px){.lkgo{padding:6px 7px;font-size:12.5px}table.lk{font-size:12.5px}table.lk th{font-size:11px}table.lk th,table.lk td{padding-left:8px;padding-right:3px}#lookup .panel-bd{padding:11px}}
 @media print{.wrap.v-look > section.panel{display:block}}
 </style>
 <style id="zth-style">
@@ -3571,7 +3572,8 @@ function lkPick(k){
 function lkRow(k){
   const e = DB[k], open = LK.open.has(k), inCase = LINKED.has(k);
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
-    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + (inCase ? '<small>In case timeline</small>' : '') + '</td>' +
+    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + 
+      '<button type="button" class="lkgo' + (inCase ? '' : ' primary') + '" data-lk' + (inCase ? 'show' : 'case') + '="' + k + '" aria-label="' + esc(e.g) + (inCase ? ': see in case timeline">In case &#10003;' : ': add to case timeline">+ Add to case') + '</button></td>' +
     '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
     '<td>' + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
     '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
@@ -3580,8 +3582,7 @@ function lkRow(k){
       (PAT_NOTE[e.g] ? '<p class="sum">Pattern note: ' + esc(PAT_NOTE[e.g]) + '</p>' : '') +
       (e.s && e.cat !== "N/A" ? '<p class="sum">' + esc(e.s) + '</p>' : '') +
       (patBasis(e) || e.cat === "N/A" ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') +
-      infoRows(e) +
-      '<p class="sum"><button type="button" data-lk' + (inCase ? 'show' : 'case') + '="' + k + '">' + (inCase ? 'See in case timeline' : 'Add to case timeline') + '</button></p></td></tr>';
+      infoRows(e) + '</td></tr>';
 }
 function lkChips(id, opts, on){
   document.getElementById(id).innerHTML = opts.map(function(o){
@@ -3599,7 +3600,7 @@ function renderLookup(){
   lkRenderSug();
   document.getElementById("lkPicked").innerHTML = LK.picked.map(function(k){
     return '<button type="button" data-lkdrop="' + k + '" aria-label="Remove ' + esc(DB[k].g) + '">' + esc(DB[k].g) + ' &times;</button>';
-  }).join("") + (LK.picked.length > 1 ? (LK.picked.some(function(k){ return !LINKED.has(k); }) ? '<button type="button" data-lktocase="1">Add all to case timeline</button>' : '') + '<button type="button" data-lkdrop="*">Clear all</button>' : '');
+  }).join("") + (LK.picked.length > 1 ? (LK.picked.some(function(k){ return !LINKED.has(k); }) ? '<button type="button" class="primary" data-lktocase="1">Add all to case timeline</button>' : '') + '<button type="button" data-lkdrop="*">Clear all</button>' : '');
   lkChips("lkPat", [["all","All"],["Hepatocellular","Hepatocellular"],["Cholestatic","Cholestatic"],["Mixed","Mixed"],["None","No injury"]], LK.pat);
   lkChips("lkCat", [["all","All"]].concat(CAT_ORDER.map(function(c){ return [c, c]; })), LK.cat);
   const q = LK.q.trim().toLowerCase();
@@ -3862,7 +3863,7 @@ const changelogData=[
    "56 drugs with no usual pattern now show what LiverTox describes (such as sinusoidal obstruction, decompensation or hepatitis B reactivation) in place of N/A.",
    "Every likelihood rating now comes from the drug’s own LiverTox page. The master list (January 30, 2026) only decides which drugs are listed. Drugs not on it (agomelatine, carbimazole, colistin, creatine, fusidic acid) now show N/A, \u201cNot in LiverTox database\u201d.",
    "Corrected: ampicillin-sulbactam is rated C (cholestatic) from its LiverTox page, and testosterone is rated E (master list). Sulfinpyrazone shows N/A: the A on the master list looks like a mistake. Estriol and estrone no longer show a summary from another drug’s page. Drug details now list brand, primary and secondary class, latency, severity and the date LiverTox last updated the page.",
-   "Quick lookup and Case timeline now share one drug list: drugs in your case appear in the lookup, and drugs you look up wait in the case for a start date. Each drug has a button to the other view.",
+   "Quick lookup and Case timeline now share one drug list: drugs in your case appear in the lookup, and drugs you look up wait in the case for a start date. “Add to case” sits on each drug’s row.",
    "Every drug page in LiverTox read again: 58 summaries corrected, 82 missing ones added, 12 brand names added, and drug class labels fixed.",
    "75 ratings changed to match the page. Where a page rates a drug class as a whole, or gives no rating, the drug says so.",
    "38 more drugs (such as Ba Jiao Lian and the CFTR drugs) show the enzyme changes LiverTox describes in place of N/A. Kombucha tea shows the usnic acid pattern; cardarine, ibutamoren and stenabolic show the SARM pattern. CFTR triple therapy now shows its boxed warning and liver test schedule."
