@@ -1551,8 +1551,11 @@ function catGroup(c){ return c.replace("[HD]", ""); }
 const CAT_ORDER = ["A","B","C","D","E*","E"];
 /* Patterns that rest on reports rather than a stated usual pattern: how thin the basis is, and the LiverTox page */
 const PAT_SRC = {"Dabigatran":["single report","Dabigatran"],"Tetracycline":["single report","TetracyclineAndOxyte"],"Vancomycin":["a few reports","Vancomycin"],"Energy Drinks":["a few reports","EnergyDrinks"],"Remdesivir":["single report","Remdesivir"],"Docetaxel":["single report","Docetaxel"],"Enoxaparin":["single report","LMW-Heparins"],"Red yeast rice":["single report","RedYeastRice"],"Buchu":["single report","Buchu"],"Centella":["single report","Centella"],"Cocaine":["single report","Cocaine"],"Dimethyl Fumarate":["single report","DimethylFumarate"],"Elotuzumab":["single report","Elotuzumab"],"Gymnema":["single report","Gymnema"],"Horsetail":["single report","Horsetail"],"Insulin":["single report","Insulin"],"Isotretinoin":["single report","Isotretinoin"],"Moringa":["single report","Moringa"],"Pennyroyal":["single report","Pennyroyal"],"Phencyclidine":["single report","Phencyclidine"],"Plicamycin":["single report","Plicamycin"],"Rasburicase":["single report","Rasburicase"],"Rilpivirine":["single report","Rilpivirine"],"Salsalate":["single report","Salsalate"],"Terbutaline":["single report","Beta2AdrenergicAgoni"],"Topiramate":["single report","Topiramate"],"Tenofovir":["single report","Tenofovir"],"Cobimetinib":["single report","Cobimetinib"],"COVID-19 Vaccines":["single report","CovidVaccines"],"Dacarbazine":["single report","Dacarbazine"],"Dactinomycin":["single report","Dactinomycin"],"Ferrous Sulfate":["single report","Iron"],"Iron":["single report","Iron"],"Cisplatin":["single report","Cisplatin"],"Tribulus terrestris":["single report","Tribulus"],"Bendamustine":["single report","Bendamustine"],"Ranolazine":["single report","Ranolazine"],"Tolterodine":["single report","Tolterodine"],"Varenicline":["single report","Varenicline"],"Aspirin":["a few reports","Aspirin"],"Betamethasone":["a few reports","Corticosteroids"],"Pegaspargase":["single report","Asparaginase"],"Asparaginase":["single report","Asparaginase"],"Carboplatin":["mention only","Carboplatin"],"Glecaprevir":["single report","Mavyret"],"Pibrentasvir":["single report","Mavyret"],"Vedolizumab":["single report","Vedolizumab"],"Octreotide":["a few reports","Octreotide"],"Echinacea":["a few reports","Echinacea"],"Brentuximab Vedotin":["single report","Brentuximab_vedotin"],"Bexarotene":["mention only","Bexarotene"],"Eugenol (Clove Oil)":["single report","Eugenol"],"Tolmetin":["mention only","Tolmetin"],"Amprenavir":["a few reports","AmprenavirFosampren"],"Lingzhi":["a few reports","Lingzhi"],"Mahogany seeds":["a few reports","MahoganySeed"],"Tongkat Ali":["single report","TongkatAli"],"Benznidazole":["single report","Benznidazole"],"Cysteamine":["single report","Cysteamine"],"Bremelanotide":["single report","Bremelanotide"],"Chromium":["single report","TraceElementsAndMeta"],"Levomilnacipran":["single report","MilnacipranLevomilna"],"Fluorouracil":["mention only","Fluorouracil"]};
+/* LiverTox describes an injury that is not an ALT/ALP pattern. Shown in place of N/A; matching still treats the pattern as unknown */
+const INJ_OTHER = {"Gemtuzumab ozogamicin":"Sinusoidal obstruction syndrome","Oxaliplatin":"Sinusoidal obstruction syndrome, nodular regenerative hyperplasia","Mitomycin":"Sinusoidal obstruction syndrome (high doses)","Trastuzumab emtansine":"Sinusoidal obstruction, nodular regenerative hyperplasia","Belantamab-Mafodotin":"Sinusoidal obstruction syndrome (one fatal case)","Vincristine":"Sinusoidal obstruction syndrome (with radiation or alkylating agents)","Irinotecan":"Steatosis, steatohepatitis","Lomitapide":"Steatosis, steatohepatitis","Dexamethasone":"Steatosis, steatohepatitis (corticosteroid class page)","Linezolid":"Lactic acidosis with microvesicular steatosis","Methotrexate":"Steatosis, fibrosis, cirrhosis","Vitamin A":"Fibrosis, cirrhosis, portal hypertension"};
+function injOther(e){ return e && e.pat === "Unknown" && INJ_OTHER[e.g] || ""; }
 function patBasis(e){ return e && PAT_SRC[e.g] ? PAT_SRC[e.g][0] : ""; }
-function patText(e){ return patName(e.pat) + (patBasis(e) ? " (" + patBasis(e) + ")" : ""); }
+function patText(e){ return injOther(e) || patName(e.pat) + (patBasis(e) ? " (" + patBasis(e) + ")" : ""); }
 /* "Hepatocellular or mixed" holds both; "Hepatocellular, mixed or cholestatic" holds all three */
 function patHas(p, x){ return p === x || p.toLowerCase().split(/, | or /).indexOf(x.toLowerCase()) > -1; }
 function patName(p){ return p === "None" ? "none" : p === "Unknown" ? "N/A" : p; }
@@ -2350,7 +2353,7 @@ function renderAgentTable(){
           '<td class="num">' + fmtDate(dr.start) + '</td>' +
           '<td class="num">' + (dr.stop ? fmtDate(dr.stop) : '<span class="dimr">ongoing</span>') + '</td>' +
           '<td class="num">' + lat + '</td>' +
-          '<td>' + esc(e ? patName(e.pat) : "—") + (patBasis(e) ? '<a class="patbasis" href="' + chapterUrl(e) + '" target="_blank" rel="noopener">' + patBasis(e) + ' &#8599;</a>' : '') + '</td>' +
+          '<td>' + esc(e ? injOther(e) || patName(e.pat) : "—") + (patBasis(e) ? '<a class="patbasis" href="' + chapterUrl(e) + '" target="_blank" rel="noopener">' + patBasis(e) + ' &#8599;</a>' : '') + '</td>' +
           '<td><span class="chip ' + fit.s + '">' + fit.t + '</span></td>' +
           '<td><span class="chip ' + tim.s + '" title="' + esc(tim.d) + '">' + tim.t + '</span></td>' +
           '<td><span class="chip ' + dech.s + '" title="' + esc(dech.d) + '">' + dech.t + '</span></td>' +
@@ -2576,7 +2579,7 @@ function echoDrug(){
   const e = matchAgent(document.getElementById("drugName").value);
   if(e){
     el.innerHTML = '<b style="color:var(--ink-2)">' + esc(e.g) + '</b> — ' + esc(e.cls) +
-      ' · LiverTox category ' + e.cat + (e.pat === "Unknown" ? ' · pattern N/A.' : patBasis(e) ? ' · ' + e.pat.toLowerCase() + ' (' + patBasis(e) + ').' : ' · typically ' + (e.pat === "None" ? "no liver injury" : e.pat.toLowerCase()) + '.');
+      ' · LiverTox category ' + e.cat + (injOther(e) ? ' · ' + injOther(e) + '.' : e.pat === "Unknown" ? ' · pattern N/A.' : patBasis(e) ? ' · ' + e.pat.toLowerCase() + ' (' + patBasis(e) + ').' : ' · typically ' + (e.pat === "None" ? "no liver injury" : e.pat.toLowerCase()) + '.');
   } else if(severalFit(document.getElementById("drugName").value)){
     el.textContent = "Which one? " + severalFit(document.getElementById("drugName").value);
   } else {
@@ -3234,6 +3237,7 @@ function dbMatches(e){
   return e.g.toLowerCase().indexOf(q) > -1 ||
          e.cls.toLowerCase().indexOf(q) > -1 ||
          (e.pat || "").toLowerCase().indexOf(q) > -1 ||
+         injOther(e).toLowerCase().indexOf(q) > -1 ||
          e.a.some(function(a){ return a.toLowerCase().indexOf(q) > -1; });
 }
 
@@ -3261,6 +3265,7 @@ function renderDbList(){
   document.getElementById("dbList").innerHTML = keys.length ? keys.map(function(k){
     const e = DB[k];
     const pat = e.pat === "None" ? "no injury pattern reported"
+              : injOther(e) ? injOther(e)
               : e.pat === "Unknown" ? "pattern not characterised"
               : patBasis(e) ? e.pat.toLowerCase() + " (" + patBasis(e) + ")"
               : "typically " + e.pat.toLowerCase();
@@ -3443,7 +3448,7 @@ function lkRow(k){
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
     '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + '</td>' +
     '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
-    '<td>' + lkPatName(e.pat) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
+    '<td>' + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
     '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
       '<p class="why"><b>' + e.cat + ':</b> ' + esc(CAT_TEXT[e.cat]) + '. ' + esc(e.cls) + (e.a.length ? ' · ' + esc(e.a.join(", ")) : '') + '</p>' +
       (patBasis(e) ? '<p class="sum"><b>Pattern from ' + (patBasis(e) === "single report" ? "a single report" : patBasis(e) === "mention only" ? "a mention only" : "a few reports") + '.</b> <a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">Read the LiverTox page &#8599;</a></p>' : '') +
@@ -3717,7 +3722,8 @@ const changelogData=[
    "On a phone the chart fits the screen and each drug in the assessment reads as a card, with no sideways scrolling.",
    "References start folded.",
    "“Clear case” and “Load example” can be taken back with Undo.",
-   "Quick lookup: “Add all to case timeline” sends every picked drug over to have its dates filled in."
+   "Quick lookup: “Add all to case timeline” sends every picked drug over to have its dates filled in.",
+   "12 drugs show the kind of liver injury LiverTox describes (such as sinusoidal obstruction or fibrosis) in place of N/A."
   ],
   "bugs": [
    "The lab form now refuses negative values. A negative ALT or ALP could be read as “Cholestatic”."
