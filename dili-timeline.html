@@ -1272,7 +1272,10 @@ d("ipilimumab","Ipilimumab","Yervoy","Checkpoint inhibitor","A","Hepatocellular"
 d("imatinib","Imatinib","Gleevec","Tyrosine kinase inhibitor","A","Hepatocellular","","Enzyme elevations are common; severe acute injury and reactivation of hepatitis B occur.");
 d("tamoxifen","Tamoxifen","Nolvadex","Antiestrogen","B","Hepatocellular, mixed or cholestatic","","Causes steatosis and steatohepatitis with long-term use.");
 d("flutamide","Flutamide","Eulexin","Antiandrogen","A","Hepatocellular","","Well-known cause of severe idiosyncratic injury, warranting scheduled monitoring.");
-d("anabolic-steroids","Anabolic androgenic steroids","Testosterone|Stanozolol|Oxymetholone","Androgen","A","Cholestatic","","Produce bland cholestasis with deep, protracted jaundice and minimal enzyme elevation, plus peliosis hepatis.");
+d("anabolic-steroids","Anabolic androgenic steroids","Stanozolol|Oxymetholone","Androgen","A","Cholestatic","","Produce bland cholestasis with deep, protracted jaundice and minimal enzyme elevation, plus peliosis hepatis.");
+d("testosterone","Testosterone","","Androgenic steroid","E","None","","LiverTox master list rating E, listed under Androgenic Steroids.");
+d("proguanil","Proguanil","","Antimalarial","E*","Unknown","","LiverTox master list rating E*.");
+d("tazobactam","Tazobactam","","Beta-lactamase inhibitor","E","None","","LiverTox master list rating E.");
 d("halothane","Halothane","Fluothane","Anaesthetic","A","Hepatocellular","","The prototype of immune-mediated anaesthetic hepatitis, with risk rising on repeat exposure.");
 /* Gastrointestinal */
 d("omeprazole","Omeprazole","Prilosec|Losec","Proton pump inhibitor","B","Hepatocellular","","Mild elevations; clinically apparent injury is rare.");
@@ -1305,7 +1308,7 @@ d("empagliflozin","Empagliflozin","Jardiance","SGLT2 inhibitor","E","None","","N
 
 /* --- Further antibacterials --- */
 d("ampicillin","Ampicillin","Principen","Aminopenicillin","C","Hepatocellular or cholestatic","","Mild and usually self-limiting injury; far less troublesome than the clavulanate combination.");
-d("ampicillin-sulbactam","Ampicillin-sulbactam","Unasyn","Penicillin","B","Cholestatic","","Occasional cholestatic injury attributed to the beta-lactamase inhibitor. Not in the LiverTox master list (January 2026): rating not verified.");
+d("ampicillin-sulbactam","Ampicillin-sulbactam","Unasyn","Penicillin","C","Cholestatic","","LiverTox: clinically apparent liver injury is rare, with individual case reports only. Reactions are attributed to ampicillin, typically abrupt with a short latency and cholestatic features.");
 d("penicillin-g","Penicillin G","Benzylpenicillin","Penicillin","C","Cholestatic","","Rarely hepatotoxic; injury usually accompanies a hypersensitivity reaction.");
 d("cefuroxime","Cefuroxime","Ceftin|Zinacef","Cephalosporin","C","Cholestatic","","Idiosyncratic cholestatic injury, occasionally protracted.");
 d("cefdinir","Cefdinir","Omnicef","Cephalosporin","D","Cholestatic","","Rare injury, often with a hypersensitivity rash.");
@@ -1321,7 +1324,7 @@ d("norfloxacin","Norfloxacin","Noroxin","Fluoroquinolone","C","Hepatocellular or
 d("ofloxacin","Ofloxacin","Floxin","Fluoroquinolone","A","Hepatocellular or cholestatic","","Rare acute injury.");
 d("trimethoprim","Trimethoprim","Proloprim","Antifolate","C","Mixed","","Less hepatotoxic than the sulfamethoxazole combination.");
 d("dapsone","Dapsone","Avlosulfon","Sulfone","A","Cholestatic or mixed","","Causes injury within the dapsone hypersensitivity syndrome, with fever, rash and haemolysis.");
-d("fusidic-acid","Fusidic acid","Fucidin","Antibacterial","B","Unknown","","Interferes with bilirubin transport and causes cholestatic injury, particularly intravenously. Not in the LiverTox master list (January 2026): rating not verified.");
+d("fusidic-acid","Fusidic acid","Fucidin","Antibacterial","N/A","Unknown","","Not in LiverTox database.");
 d("chloramphenicol","Chloramphenicol","Chloromycetin","Antibacterial","B","Hepatocellular","","Marrow toxicity dominates; liver injury is uncommon.");
 d("tigecycline","Tigecycline","Tygacil","Glycylcycline","B","Hepatocellular or cholestatic","","Mild elevations are common; overt injury is rare and usually cholestatic.");
 d("rifabutin","Rifabutin","Mycobutin","Antimycobacterial","D","Hepatocellular","","Less hepatotoxic than rifampin but capable of similar injury.");
@@ -1330,7 +1333,7 @@ d("ethionamide","Ethionamide","Trecator","Antituberculosis","B","Hepatocellular"
 d("bedaquiline","Bedaquiline","Sirturo","Antituberculosis","E*","Unknown","","Enzyme elevations occur in trials; QT prolongation is the greater concern.");
 d("streptomycin","Streptomycin","","Aminoglycoside","E*","Unknown","","Ototoxic and nephrotoxic, not hepatotoxic.");
 d("fidaxomicin","Fidaxomicin","Dificid","Macrolide","E","None","","Minimal systemic absorption; not linked to liver injury.");
-d("colistin","Colistin","Polymyxin E","Polymyxin","E","None","","Nephrotoxic and neurotoxic; not a hepatotoxin. Not in the LiverTox master list (January 2026): rating not verified.");
+d("colistin","Colistin","Polymyxin E","Polymyxin","N/A","Unknown","","Not in LiverTox database.");
 /* --- Further antifungals --- */
 d("posaconazole","Posaconazole","Noxafil","Azole antifungal","E*","Unknown","","Enzyme elevations are common on prophylaxis; overt injury is uncommon.");
 d("isavuconazole","Isavuconazole","Cresemba|Isavuconazonium","Azole antifungal","E*","Hepatocellular, mixed or cholestatic","","Better tolerated than voriconazole; injury is uncommon.");
@@ -1439,7 +1442,7 @@ d("dabigatran","Dabigatran","Pradaxa","Anticoagulant","D","Mixed","","Rare acute
 d("propranolol","Propranolol","Inderal","Beta blocker","E","None","","Rare idiosyncratic injury.");
 d("digoxin","Digoxin","Lanoxin","Cardiac glycoside","E","None","","Not associated with liver injury.");
 /* --- Endocrine and metabolic --- */
-d("carbimazole","Carbimazole","Neo-Mercazole","Antithyroid","A","Unknown","","Prodrug of methimazole with the same characteristically cholestatic injury. Not in the LiverTox master list (January 2026): rating not verified.");
+d("carbimazole","Carbimazole","Neo-Mercazole","Antithyroid","N/A","Unknown","","Not in LiverTox database.");
 d("estrogens","Estrogens and oral contraceptives","Ethinylestradiol|Combined oral contraceptive","Hormone","A","Cholestatic or mixed","","Cause bland cholestasis, hepatic adenoma and Budd-Chiari; unmask benign recurrent cholestasis.");
 d("danazol","Danazol","Danocrine","Androgen","A","Cholestatic","","Causes cholestasis, peliosis hepatis and hepatic adenoma.");
 d("acarbose","Acarbose","Precose","Alpha-glucosidase inhibitor","B","Hepatocellular","","Marked transaminase elevations, typically after several months at higher doses.");
@@ -1465,7 +1468,7 @@ d("riluzole","Riluzole","Rilutek","Neuroprotective","C","Hepatocellular or mixed
 d("atomoxetine","Atomoxetine","Strattera","ADHD agent","C","Hepatocellular","","Carries a hepatotoxicity warning after cases of severe injury; recurrence on rechallenge is described.");
 d("methylphenidate","Methylphenidate","Ritalin|Concerta","Stimulant","C[HD]","Hepatocellular","","Rare acute injury.");
 d("nefazodone","Nefazodone","Serzone","Antidepressant","A","Hepatocellular","","Caused acute liver failure often enough to be withdrawn in many countries.");
-d("agomelatine","Agomelatine","Valdoxan","Antidepressant","A","Unknown","","Requires scheduled enzyme monitoring; severe injury is reported. Not in the LiverTox master list (January 2026): rating not verified.");
+d("agomelatine","Agomelatine","Valdoxan","Antidepressant","N/A","Unknown","","Not in LiverTox database.");
 d("amitriptyline","Amitriptyline","Elavil","Tricyclic","B","Hepatocellular, mixed or cholestatic","","Cholestatic injury, typically in the first two months.");
 d("imipramine","Imipramine","Tofranil","Tricyclic","B","Hepatocellular, mixed or cholestatic","","Classical tricyclic cholestasis with hypersensitivity features.");
 d("clomipramine","Clomipramine","Anafranil","Tricyclic","D","Hepatocellular or cholestatic","","Rare acute injury.");
@@ -1514,7 +1517,7 @@ d("milk-thistle","Milk thistle","Silymarin|Silybum marianum","Herbal supplement"
 d("valerian","Valerian","Valeriana officinalis","Herbal supplement","C","Hepatocellular or mixed","","Occasional reports, usually in multi-ingredient products.");
 d("saw-palmetto","Saw palmetto","Serenoa repens","Herbal supplement","D","Hepatocellular","","Isolated reports of liver injury.");
 d("glucosamine","Glucosamine","Chondroitin","Dietary supplement","D","Hepatocellular or mixed","","Occasional reports of acute injury, some with autoimmune features.");
-d("creatine","Creatine","","Dietary supplement","E","None","","Not linked to liver injury; raises creatinine without renal or hepatic damage. Not in the LiverTox master list (January 2026): rating not verified.");
+d("creatine","Creatine","","Dietary supplement","N/A","Unknown","","Not in LiverTox database.");
 
 /* ============================================================
    The rest of the LiverTox master list (NBK571102, list updated
@@ -1538,17 +1541,18 @@ const CAT_TEXT = {
   D: "Possible cause, only single case reports",
   E: "Unlikely cause: no convincing evidence of liver injury",
   "E*": "Unproven but suspected cause: no convincing published cases",
-  X: "Not characterised in the local reference set"
+  "N/A": "Not in LiverTox database",
+  X: "Not in LiverTox database"
 };
-const CAT_SHORT = { A:"Well established", B:"Highly likely", C:"Probable", D:"Possible", E:"Unlikely", "E*":"Suspected" };
+const CAT_SHORT = { A:"Well established", B:"Highly likely", C:"Probable", D:"Possible", E:"Unlikely", "E*":"Suspected", "N/A":"Not in LiverTox database" };
 ["A","B","C","D"].forEach(function(c){
   CAT_TEXT[c + "[HD]"] = CAT_TEXT[c] + ". [HD]: the injury is from high doses";
   CAT_SHORT[c + "[HD]"] = CAT_SHORT[c] + " (high dose)";
 });
 /* Badge colour, filter group and sort order of a score */
-function catCls(c){ return c === "E*" ? "Es" : c.replace("[HD]", ""); }
+function catCls(c){ return c === "N/A" ? "X" : c === "E*" ? "Es" : c.replace("[HD]", ""); }
 function catGroup(c){ return c.replace("[HD]", ""); }
-const CAT_ORDER = ["A","B","C","D","E*","E"];
+const CAT_ORDER = ["A","B","C","D","E*","E","N/A"];
 /* Patterns that rest on reports rather than a stated usual pattern: how thin the basis is, and the LiverTox page */
 const PAT_SRC = {"Dabigatran":["single report","Dabigatran"],"Tetracycline":["single report","TetracyclineAndOxyte"],"Vancomycin":["a few reports","Vancomycin"],"Energy Drinks":["a few reports","EnergyDrinks"],"Remdesivir":["single report","Remdesivir"],"Docetaxel":["single report","Docetaxel"],"Enoxaparin":["single report","LMW-Heparins"],"Red yeast rice":["single report","RedYeastRice"],"Buchu":["single report","Buchu"],"Centella":["single report","Centella"],"Cocaine":["single report","Cocaine"],"Dimethyl Fumarate":["single report","DimethylFumarate"],"Elotuzumab":["single report","Elotuzumab"],"Gymnema":["single report","Gymnema"],"Horsetail":["single report","Horsetail"],"Insulin":["single report","Insulin"],"Isotretinoin":["single report","Isotretinoin"],"Moringa":["single report","Moringa"],"Pennyroyal":["single report","Pennyroyal"],"Phencyclidine":["single report","Phencyclidine"],"Plicamycin":["single report","Plicamycin"],"Rasburicase":["single report","Rasburicase"],"Rilpivirine":["single report","Rilpivirine"],"Salsalate":["single report","Salsalate"],"Terbutaline":["single report","Beta2AdrenergicAgoni"],"Topiramate":["single report","Topiramate"],"Tenofovir":["single report","Tenofovir"],"Cobimetinib":["single report","Cobimetinib"],"COVID-19 Vaccines":["single report","CovidVaccines"],"Dacarbazine":["single report","Dacarbazine"],"Dactinomycin":["single report","Dactinomycin"],"Ferrous Sulfate":["single report","Iron"],"Iron":["single report","Iron"],"Cisplatin":["single report","Cisplatin"],"Tribulus terrestris":["single report","Tribulus"],"Bendamustine":["single report","Bendamustine"],"Ranolazine":["single report","Ranolazine"],"Tolterodine":["single report","Tolterodine"],"Varenicline":["single report","Varenicline"],"Aspirin":["a few reports","Aspirin"],"Betamethasone":["a few reports","Corticosteroids"],"Pegaspargase":["single report","Asparaginase"],"Asparaginase":["single report","Asparaginase"],"Carboplatin":["mention only","Carboplatin"],"Glecaprevir":["single report","Mavyret"],"Pibrentasvir":["single report","Mavyret"],"Vedolizumab":["single report","Vedolizumab"],"Octreotide":["a few reports","Octreotide"],"Echinacea":["a few reports","Echinacea"],"Brentuximab Vedotin":["single report","Brentuximab_vedotin"],"Bexarotene":["mention only","Bexarotene"],"Eugenol (Clove Oil)":["single report","Eugenol"],"Tolmetin":["mention only","Tolmetin"],"Amprenavir":["a few reports","AmprenavirFosampren"],"Lingzhi":["a few reports","Lingzhi"],"Mahogany seeds":["a few reports","MahoganySeed"],"Tongkat Ali":["single report","TongkatAli"],"Benznidazole":["single report","Benznidazole"],"Cysteamine":["single report","Cysteamine"],"Bremelanotide":["single report","Bremelanotide"],"Chromium":["single report","TraceElementsAndMeta"],"Levomilnacipran":["single report","MilnacipranLevomilna"],"Fluorouracil":["mention only","Fluorouracil"]};
 /* LiverTox describes an injury that is not an ALT/ALP pattern. Shown in place of N/A; matching still treats the pattern as unknown */
@@ -1648,8 +1652,16 @@ Object.keys(DB).forEach(function(k){
   if(t && !e.s) e.s = t.indexOf("Drug class page: ") === 0 ? "LiverTox, drug class page: " + t.slice(17) : "LiverTox: " + t;
 });
 
+LT_PAGE["Ampicillin-sulbactam"] = "AmpicillinSulbactam";
+LT_PAGE["Testosterone"] = "AndrogenicSteroids";
+delete LT_PAGE["Carbimazole"];
+delete PAT_NOTE["Carbimazole"];
+/* Sulfinpyrazone is on the master list under Sulfonamides, but that page does not mention it */
+(function(){ const e = DB["lt:sulfinpyrazone"]; LT_PAGE[e.g] = "Sulfonamides";
+  e.s = "LiverTox master list rating A, listed under the Sulfonamides class page. That page does not mention sulfinpyrazone."; })();
+
 /* third recheck of the N/A patterns: LiverTox states these in wording the earlier passes missed */
-const PAT_ADD = {"Asunaprevir":"Hepatocellular","Benzarone":"Hepatocellular","Carbimazole":"Cholestatic or mixed","Amprenavir":"Hepatocellular","Lingzhi":"Hepatocellular","Mahogany seeds":"Hepatocellular","Copper":"Hepatocellular","Arsenic":"Hepatocellular","Chi R Yun":"Hepatocellular","Enflurane":"Hepatocellular","Pentamidine":"Hepatocellular","Paclitaxel":"Hepatocellular","Tongkat Ali":"Hepatocellular","Benznidazole":"Hepatocellular","Cysteamine":"Hepatocellular","Bremelanotide":"Hepatocellular","Chromium":"Hepatocellular","Levomilnacipran":"Mixed","Fluorouracil":"Hepatocellular"};
+const PAT_ADD = {"Asunaprevir":"Hepatocellular","Benzarone":"Hepatocellular","Amprenavir":"Hepatocellular","Lingzhi":"Hepatocellular","Mahogany seeds":"Hepatocellular","Copper":"Hepatocellular","Arsenic":"Hepatocellular","Chi R Yun":"Hepatocellular","Enflurane":"Hepatocellular","Pentamidine":"Hepatocellular","Paclitaxel":"Hepatocellular","Tongkat Ali":"Hepatocellular","Benznidazole":"Hepatocellular","Cysteamine":"Hepatocellular","Bremelanotide":"Hepatocellular","Chromium":"Hepatocellular","Levomilnacipran":"Mixed","Fluorouracil":"Hepatocellular"};
 Object.keys(DB).forEach(function(k){ const e = DB[k]; if(PAT_ADD[e.g] && e.pat === "Unknown") e.pat = PAT_ADD[e.g]; });
 
 /* SHARED: a LiverTox brand that names more than one drug (a combination product) */
@@ -1944,7 +1956,7 @@ function chartMarkup(W, forExport){
   drugs.forEach(function(dr, i){
     const y = drugTop + i * ROWH;
     const e = matchAgent(dr.name);
-    const cat = e ? e.cat : "X";
+    const cat = e ? e.cat : "N/A";
     const tone = (catGroup(cat) === "A" || catGroup(cat) === "B") ? "--critical" : (catGroup(cat) === "C" || catGroup(cat) === "D") ? "--serious" : cat === "E" ? "--good" : "--rule-2";
     const bg = (catGroup(cat) === "A" || catGroup(cat) === "B") ? "--critical-bg" : (catGroup(cat) === "C" || catGroup(cat) === "D") ? "--serious-bg" : cat === "E" ? "--good-bg" : "--surface-3";
     const x1 = x(pd(dr.start).getTime());
@@ -2335,7 +2347,7 @@ function renderAgentTable(){
       '<th class="num">Latency</th><th>Typical</th><th>Fit</th><th>Timing</th><th>Dechallenge</th>' +
       '<th class="rowact no-print"></th></tr></thead><tbody>' +
     drugsByFit(pat).map(function(dr){
-      const e = matchAgent(dr.name), cat = e ? e.cat : "X";
+      const e = matchAgent(dr.name), cat = e ? e.cat : "N/A";
       const tim = timingOf(dr, on), dech = dechallengeOf(dr, on, pat);
       const fit = fitOf(dr, pat);
 
@@ -2565,7 +2577,7 @@ function addDrugFromForm(){
   resetDrugForm();
   dropUndo();
   render();
-  toast(e ? e.g + " added · LiverTox category " + e.cat : name + " added · not in the LiverTox reference set");
+  toast(e ? e.g + (e.cat === "N/A" ? " added · not in LiverTox database" : " added · LiverTox category " + e.cat) : name + " added · not in LiverTox database");
 }
 function resetDrugForm(){
   ["drugName","drugStart","drugStop"].forEach(function(id){ document.getElementById(id).value = ""; });
@@ -2579,7 +2591,7 @@ function echoDrug(){
   const e = matchAgent(document.getElementById("drugName").value);
   if(e){
     el.innerHTML = '<b style="color:var(--ink-2)">' + esc(e.g) + '</b> — ' + esc(e.cls) +
-      ' · LiverTox category ' + e.cat + (injOther(e) ? ' · ' + injOther(e) + '.' : e.pat === "Unknown" ? ' · pattern N/A.' : patBasis(e) ? ' · ' + e.pat.toLowerCase() + ' (' + patBasis(e) + ').' : ' · typically ' + (e.pat === "None" ? "no liver injury" : e.pat.toLowerCase()) + '.');
+      (e.cat === "N/A" ? ' · Not in LiverTox database.' : ' · LiverTox category ' + e.cat + (injOther(e) ? ' · ' + injOther(e) + '.' : e.pat === "Unknown" ? ' · pattern N/A.' : patBasis(e) ? ' · ' + e.pat.toLowerCase() + ' (' + patBasis(e) + ').' : ' · typically ' + (e.pat === "None" ? "no liver injury" : e.pat.toLowerCase()) + '.'));
   } else if(severalFit(document.getElementById("drugName").value)){
     el.textContent = "Which one? " + severalFit(document.getElementById("drugName").value);
   } else {
@@ -2687,7 +2699,7 @@ function csv(){
     const e = matchAgent(dr.name), t = timingOf(dr, on), dc = dechallengeOf(dr, on, pat);
     const dur = dr.stop ? dayDiff(pd(dr.start), pd(dr.stop)) : "";
     const lat = on ? dayDiff(pd(dr.start), pd(on.date)) : "";
-    rows.push([e?e.g:dr.name, e?e.cat:"X", e?patText(e):"", dr.start, dr.stop||"ongoing", dur, lat, t.t, dc.t].map(q).join(","));
+    rows.push([e?e.g:dr.name, e?e.cat:"N/A", e?patText(e):"", dr.start, dr.stop||"ongoing", dur, lat, t.t, dc.t].map(q).join(","));
   });
   rows.push("");
   rows.push("LIVER CHEMISTRY");
@@ -2856,7 +2868,7 @@ function buildPage1(){
     const e = matchAgent(dr.name), st = pd(dr.start);
     const lat = on && dayDiff(st, pd(on.date)) >= 0 ? dayDiff(st, pd(on.date)) + " d" : "—";
     const tim = timingOf(dr, on);
-    return [ { v: e ? e.g : dr.name, b:true }, e ? e.cat : "X", e ? patText(e) : "—",
+    return [ { v: e ? e.g : dr.name, b:true }, e ? e.cat : "N/A", e ? patText(e) : "—",
              fmtDate(dr.start), dr.stop ? fmtDate(dr.stop) : "ongoing", lat, tim.t ];
   });
   const dT = eTable(M, y, w,
@@ -2944,7 +2956,7 @@ function buildPage2(){
   m += eTxt(M, y, "AGENTS AGAINST THE LIVERTOX RECORD", { size:8, font:F_MONO, fill:C.ink3, ls:".1em" });
   y += 12;
   drugsByFit(pat).forEach(function(dr){
-    const e = matchAgent(dr.name), cat = e ? e.cat : "X";
+    const e = matchAgent(dr.name), cat = e ? e.cat : "N/A";
     const tim = timingOf(dr, on), dech = dechallengeOf(dr, on, pat);
     const fit = fitOf(dr, pat).long;
     const catCol = (catGroup(cat) === "A" || catGroup(cat) === "B") ? C.critical : (catGroup(cat) === "C" || catGroup(cat) === "D") ? C.serInk : cat === "E" ? C.good : C.ink3;
@@ -2953,7 +2965,7 @@ function buildPage2(){
     m += eTxt(M + 22, y + 11, esc(e ? e.g : dr.name), { size:11, weight:700 });
     m += eTxt(A4W - M, y + 11, esc(fit), { size:8.5, anchor:"end", fill:C.ink2 });
     y += 20;
-    m += eTxt(M + 22, y, esc((e ? e.cls : "not in the reference set") + " · " + (CAT_TEXT[cat] || CAT_TEXT.X)),
+    m += eTxt(M + 22, y, esc((e ? e.cls : "not in LiverTox database") + " · " + (CAT_TEXT[cat] || CAT_TEXT.X)),
               { size:8, fill:C.ink3 });
     y += 12;
     m += eTxt(M + 22, y, "Timing: " + esc(tim.t) + " — " + esc(tim.d), { size:8.5, fill:C.ink2 });
@@ -3453,8 +3465,8 @@ function lkRow(k){
       '<p class="why"><b>' + e.cat + ':</b> ' + esc(CAT_TEXT[e.cat]) + '. ' + esc(e.cls) + (e.a.length ? ' · ' + esc(e.a.join(", ")) : '') + '</p>' +
       (patBasis(e) ? '<p class="sum"><b>Pattern from ' + (patBasis(e) === "single report" ? "a single report" : patBasis(e) === "mention only" ? "a mention only" : "a few reports") + '.</b> <a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">Read the LiverTox page &#8599;</a></p>' : '') +
       (PAT_NOTE[e.g] ? '<p class="sum">Pattern note: ' + esc(PAT_NOTE[e.g]) + '</p>' : '') +
-      (e.s ? '<p class="sum">' + esc(e.s) + '</p>' : '') +
-      (patBasis(e) ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') +
+      (e.s && e.cat !== "N/A" ? '<p class="sum">' + esc(e.s) + '</p>' : '') +
+      (patBasis(e) || e.cat === "N/A" ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') +
       '<p class="sum"><button type="button" data-lkcase="' + k + '">Add to case timeline</button></p></td></tr>';
 }
 function lkChips(id, opts, on){
@@ -3723,7 +3735,9 @@ const changelogData=[
    "References start folded.",
    "“Clear case” and “Load example” can be taken back with Undo.",
    "Quick lookup: “Add all to case timeline” sends every picked drug over to have its dates filled in.",
-   "56 drugs with no usual pattern now show what LiverTox describes (such as sinusoidal obstruction, decompensation or hepatitis B reactivation) in place of N/A."
+   "56 drugs with no usual pattern now show what LiverTox describes (such as sinusoidal obstruction, decompensation or hepatitis B reactivation) in place of N/A.",
+   "Every likelihood rating re-checked against the LiverTox master list (January 30, 2026). Drugs not on it (agomelatine, carbimazole, colistin, creatine, fusidic acid) now show N/A, \u201cNot in LiverTox database\u201d.",
+   "Corrected: ampicillin-sulbactam is rated C (cholestatic) from its LiverTox page, and testosterone is rated E. Sulfinpyrazone now notes that its LiverTox class page does not mention it."
   ],
   "bugs": [
    "The lab form now refuses negative values. A negative ALT or ALP could be read as “Cholestatic”."
