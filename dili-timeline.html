@@ -691,6 +691,17 @@ tr.agrow{cursor:pointer}
   #agentTable tr.agrow > td:nth-child(8)::before{content:"Timing"}
   #agentTable tr.agrow > td:nth-child(9)::before{content:"Dechallenge"}
   #agentTable tr.agrow > td.rowact{grid-column:1/-1;text-align:right}
+  #agentTable tr.agrow:not(.open) > td:nth-child(3),#agentTable tr.agrow:not(.open) > td:nth-child(4),#agentTable tr.agrow:not(.open) > td:nth-child(5),
+  #agentTable tr.agrow:not(.open) > td:nth-child(6),#agentTable tr.agrow:not(.open) > td:nth-child(9),#agentTable tr.agrow:not(.open) > td.rowact{display:none}
+  #agentTable tr.agrow:not(.open){border-bottom:1px solid var(--rule);padding-bottom:9px}
+  /* lab log: one card per date, every value in view */
+  #labTable,#labTable tbody{display:block}
+  #labTable thead{display:none}
+  #labTable tr.labrow{display:grid;grid-template-columns:repeat(4,1fr);padding:9px 6px;border-bottom:1px solid var(--rule)}
+  #labTable tr.labrow > td{display:block;border:0;text-align:left;width:auto;padding:4px 8px}
+  #labTable tr.labrow > td:first-child{grid-column:1/3;font-weight:700}
+  #labTable tr.labrow > td.rowact{grid-column:3/5;grid-row:1;text-align:right}
+  #labTable tr.labrow > td[data-l]::before{content:attr(data-l);display:block;font:600 11px var(--sans);color:var(--ink-3)}
 }
 tr.agrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 tr.agrow:hover > td{background:var(--surface-2)}
@@ -833,6 +844,21 @@ table.lk th,table.lk td{padding-left:13px;padding-right:8px}
 table.lk td{padding-top:11px;padding-bottom:11px}
 .lkname{font-weight:700;overflow-wrap:anywhere}
 .lkname small{display:block;font-weight:400;color:var(--ink-3)}
+.lk tr.agrow > td{border-bottom:0}
+.lk tr.agrow > td{padding-bottom:4px}
+.lkact > td{padding-top:4px!important}
+.lkact > td > div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lkact button{min-height:42px}
+.agrow.open + .lkact > td{background:var(--surface-3)}
+.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cut.all{display:block}
+.more{border:0;background:none;color:var(--accent);padding:4px 0;min-height:36px;font-size:12.5px}
+.more[hidden]{display:none}
+.wrap.nocase .needcase{display:none}
+.wrap:not(.nocase) .startnote{display:none}
+.caseset{border-top:1px solid var(--rule)}
+.caseset summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:13.5px;color:var(--accent)}
+.caseset summary span{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .patbasis{display:block;font-size:11.5px;color:var(--ink-3)}
 .lkrate{display:flex;align-items:center;gap:7px}
 .lkkey{font-size:12.5px;color:var(--ink-3);line-height:1.9;padding:12px 16px 0}
@@ -842,7 +868,7 @@ table.lk td{padding-top:11px;padding-bottom:11px}
 @media (max-width:720px){.wrap.v-look .masthead p{display:none}}
 @media (max-width:430px){.lkword{display:none}table.lk th,table.lk td{padding-left:10px;padding-right:6px}.lkname{width:40%}}
 @media (max-width:360px){table.lk{font-size:12.5px}table.lk th{font-size:11px}table.lk th,table.lk td{padding-left:8px;padding-right:3px}#lookup .panel-bd{padding:11px}}
-@media print{.wrap.v-look > section.panel{display:block}}
+@media print{tr.agdetail[hidden]{display:table-row}.cut{display:block}.more{display:none}.wrap.v-look > section.panel{display:block}}
 </style>
 <style id="zth-style">
 .zth{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
@@ -946,7 +972,8 @@ th{font-size:11.5px;font-weight:600}
     <div class="panel-hd panel-head">
       <div>
         <p class="eyebrow">Case data</p>
-        <h2>Identity, thresholds and exposures</h2>
+        <h2>Drugs, labs and settings</h2>
+        <p class="hint startnote">Add a drug and a liver result to start, or load an example.</p>
       </div>
       <div class="btnrow">
         <select id="sampleSel" style="width:auto"></select>
@@ -954,33 +981,6 @@ th{font-size:11.5px;font-weight:600}
         <button type="button" id="clearAll">Clear case</button>
         <button type="button" id="undoClear" hidden>Undo</button>
       </div>
-    </div>
-
-    <div class="panel-bd" style="border-bottom:1px solid var(--rule)">
-      <div class="identity">
-        <div><label for="caseId">Case / patient ID</label><input id="caseId" placeholder="e.g. 45 M, ward 7"></div>
-        <div><label for="clinician">Clinician</label><input id="clinician" placeholder="Attending"></div>
-        <div><label for="caseDate">Assessment date</label><input type="date" id="caseDate"></div>
-        <div><label for="onsetMode">Onset marker</label>
-          <select id="onsetMode">
-            <option value="auto">First lab meeting DILI criteria</option>
-            <option value="peak">Peak ALT</option>
-            <option value="off">Hidden</option>
-          </select>
-        </div>
-        <div><label for="axisMode">Time axis</label>
-          <select id="axisMode">
-            <option value="compress">Compress empty stretches</option>
-            <option value="linear">Strictly proportional</option>
-          </select>
-        </div>
-      </div>
-      <div class="uln">
-        <div><label for="ulnAlt">ALT upper limit of normal (U/L)</label><input type="number" id="ulnAlt" value="40" min="1" step="1"></div>
-        <div><label for="ulnAlp">ALP upper limit of normal (U/L)</label><input type="number" id="ulnAlp" value="120" min="1" step="1"></div>
-        <div><label for="ulnTbil">Bilirubin upper limit of normal (mg/dL)</label><input type="number" id="ulnTbil" value="1.2" min="0.1" step="0.1"></div>
-      </div>
-      <p class="hint">R&nbsp;=&nbsp;(ALT&nbsp;&divide;&nbsp;ALT&nbsp;ULN)&nbsp;&divide;&nbsp;(ALP&nbsp;&divide;&nbsp;ALP&nbsp;ULN). Local reference ranges vary, so set your laboratory&rsquo;s own limits &mdash; every R value, threshold and Hy&rsquo;s Law check on this page recalculates from them.</p>
     </div>
 
     <div class="deck">
@@ -1021,10 +1021,38 @@ th{font-size:11.5px;font-weight:600}
         </div>
       </div>
     </div>
+    <details class="caseset"><summary>Case settings <span>Upper limits: <b id="setNow"></b></span></summary>
+    <div class="panel-bd">
+      <div class="identity">
+        <div><label for="caseId">Case / patient ID</label><input id="caseId" placeholder="e.g. 45 M, ward 7"></div>
+        <div><label for="clinician">Clinician</label><input id="clinician" placeholder="Attending"></div>
+        <div><label for="caseDate">Assessment date</label><input type="date" id="caseDate"></div>
+        <div><label for="onsetMode">Onset marker</label>
+          <select id="onsetMode">
+            <option value="auto">First lab meeting DILI criteria</option>
+            <option value="peak">Peak ALT</option>
+            <option value="off">Hidden</option>
+          </select>
+        </div>
+        <div><label for="axisMode">Time axis</label>
+          <select id="axisMode">
+            <option value="compress">Compress empty stretches</option>
+            <option value="linear">Strictly proportional</option>
+          </select>
+        </div>
+      </div>
+      <div class="uln">
+        <div><label for="ulnAlt">ALT upper limit of normal (U/L)</label><input type="number" id="ulnAlt" value="40" min="1" step="1"></div>
+        <div><label for="ulnAlp">ALP upper limit of normal (U/L)</label><input type="number" id="ulnAlp" value="120" min="1" step="1"></div>
+        <div><label for="ulnTbil">Bilirubin upper limit of normal (mg/dL)</label><input type="number" id="ulnTbil" value="1.2" min="0.1" step="0.1"></div>
+      </div>
+      <p class="hint">R&nbsp;=&nbsp;(ALT&nbsp;&divide;&nbsp;ALT&nbsp;ULN)&nbsp;&divide;&nbsp;(ALP&nbsp;&divide;&nbsp;ALP&nbsp;ULN). Local reference ranges vary, so set your laboratory&rsquo;s own limits &mdash; every R value, threshold and Hy&rsquo;s Law check on this page recalculates from them.</p>
+    </div>
+    </details>
   </section>
 
   <!-- TIMELINE -->
-  <section class="panel">
+  <section class="panel needcase">
     <div class="panel-hd panel-head">
       <div>
         <p class="eyebrow">Timeline</p>
@@ -1040,19 +1068,19 @@ th{font-size:11.5px;font-weight:600}
   </section>
 
   <!-- ASSESSMENT -->
-  <section class="panel">
+  <section class="panel needcase">
     <div class="panel-hd panel-head">
       <div>
         <p class="eyebrow">Assessment</p>
         <h2>Agents against the LiverTox record</h2>
       </div>
-      <div class="note">Sorted by match with the injury pattern · tap a row to fold it</div>
+      <div class="note">Sorted by match with the injury pattern · tap a row for details</div>
     </div>
     <div class="tablewrap"><table id="agentTable"></table></div>
   </section>
 
   <!-- LABS -->
-  <section class="panel">
+  <section class="panel needcase">
     <div class="panel-hd panel-head">
       <div>
         <p class="eyebrow">Laboratory</p>
@@ -1078,7 +1106,7 @@ th{font-size:11.5px;font-weight:600}
   </section>
 
   <!-- EXPORT -->
-  <section class="panel exportbar no-print">
+  <section class="panel exportbar no-print needcase">
     <div>
       <p class="eyebrow">Export</p>
       <p class="exdesc">A two-page A4 report &mdash; timeline and data on page one, assessment and references on page two &mdash; or the raw case data as CSV.</p>
@@ -1777,20 +1805,32 @@ const LT_SHARE = {};
 Object.keys(DB).forEach(function(k){ const p = infoKey(DB[k]); LT_SHARE[p] = (LT_SHARE[p] || 0) + 1; });
 function infoKey(e){ return hasPage(e) ? chapterUrl(e).replace(/\/$/,"").split("/").pop() : ""; }
 function lkAlso(e){ const x = e.a.filter(function(y){ return e.b.indexOf(y) < 0; }); return x.length ? "Also: " + x.join(", ") + "." : ""; }
+/* long LiverTox text shows two lines; the button appears only where something is cut */
+function fitMore(root){
+  root.querySelectorAll(".cut:not(.all)").forEach(function(c){ if(c.offsetParent) c.nextElementSibling.hidden = c.scrollHeight <= c.clientHeight + 2; });
+}
+document.addEventListener("click", function(ev){
+  const b = ev.target.closest && ev.target.closest("[data-more]");
+  if(!b) return;
+  ev.stopPropagation();   /* do not fold the row it sits in */
+  const on = b.previousElementSibling.classList.toggle("all");
+  b.textContent = on ? "Show less" : "Show more"; b.setAttribute("aria-expanded", String(on));
+}, true);
 /* detail rows under a drug: brand, classes, latency, severity, page date */
 function infoRows(e){
   if(e.cat === "N/A") return "";
   const r = LT_ROW[e.g], k = infoKey(e), i = LT_INFO[k] || "", a = typeof i === "string" ? [i] : i, rows = [];
   const cl = LT_SHARE[k] > 1 && k.slice(0,5).toLowerCase() !== e.g.slice(0,5).toLowerCase() && !/^NBK/.test(k) ? "Drug class page: " : "";
   const cases = function(x){ return x ? "Example cases: " + x + "." : ""; };
-  rows.push(["Brand", e.b.join(", ") || "N/A"], ["Primary class", r ? r[0] : "N/A"], ["Secondary class", r ? r[1] || e.cls : "N/A"]);
+  const about = [["Brand", e.b.join(", ") || "N/A"], ["Primary class", r ? r[0] : "N/A"], ["Secondary class", r ? r[1] || e.cls : "N/A"]];
   if(/^[A-D]/.test(e.cat)){
     const l = [a[1], cases(a[3])].filter(Boolean).join(" "), s = [a[2], cases(a[4])].filter(Boolean).join(" ");
     rows.push(["Latency", l ? cl + l : "N/A"], ["Severity", s ? cl + s : "N/A"]);
   }
   const d = a[0] || "";
-  rows.push(["Page updated", d ? ["January","February","March","April","May","June","July","August","September","October","November","December"][d.slice(4,6) - 1] + " " + (+d.slice(6)) + ", " + d.slice(0,4) : "N/A"]);
-  return '<dl class="ltinfo">' + rows.map(function(x){ return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>";
+  about.push(["Page updated", d ? ["January","February","March","April","May","June","July","August","September","October","November","December"][d.slice(4,6) - 1] + " " + (+d.slice(6)) + ", " + d.slice(0,4) : "N/A"]);
+  return '<dl class="ltinfo">' + rows.map(function(x){ return "<dt>" + x[0] + '</dt><dd><div class="cut">' + esc(x[1]) + '</div><button type="button" class="more" data-more aria-expanded="false" hidden>Show more</button></dd>'; }).join("") +
+    about.map(function(x){ return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>";
 }
 
 function citation(e){
@@ -2390,12 +2430,14 @@ function drugsByFit(pat){
   return sortedDrugs().slice().sort(function(a, b){ return fitOf(a, pat).rank - fitOf(b, pat).rank; });
 }
 
-const AG_CLOSED = new Set();   /* ids of agent rows the viewer folded; everything else starts open */
+const AG_OPEN = {};   /* agent rows the viewer opened or folded; otherwise only the best match starts open */
 function toggleAgentRow(row){
-  const d = row.nextElementSibling;
+  let d = row.nextElementSibling;
+  if(d && d.classList.contains("lkact")) d = d.nextElementSibling;
   if(!d || !d.classList.contains("agdetail")) return;
   d.hidden = !d.hidden;
-  if(d.hidden) AG_CLOSED.add(row.dataset.ag); else AG_CLOSED.delete(row.dataset.ag);
+  if(row.dataset.ag) AG_OPEN[row.dataset.ag] = !d.hidden;
+  fitMore(d);
   row.classList.toggle("open", !d.hidden);
   row.setAttribute("aria-expanded", String(!d.hidden));
 }
@@ -2417,7 +2459,7 @@ function renderAgentTable(){
       '<th>Agent</th><th>Cat</th><th>Started</th><th>Stopped</th>' +
       '<th class="num">Latency</th><th>Typical</th><th>Fit</th><th>Timing</th><th>Dechallenge</th>' +
       '<th class="rowact no-print"></th></tr></thead><tbody>' +
-    drugsByFit(pat).map(function(dr){
+    drugsByFit(pat).map(function(dr, i){
       const e = matchAgent(dr.name), cat = e ? e.cat : "N/A";
       const tim = timingOf(dr, on), dech = dechallengeOf(dr, on, pat);
       const fit = fitOf(dr, pat);
@@ -2427,7 +2469,7 @@ function renderAgentTable(){
                     : "https://www.ncbi.nlm.nih.gov/books/n/livertox/?term=" + encodeURIComponent(dr.name);
       const lat = on && dayDiff(pd(dr.start), pd(on.date)) >= 0 ? dayDiff(pd(dr.start), pd(on.date)) + " d" : "—";
 
-      const isOpen = !AG_CLOSED.has(dr.id);
+      const isOpen = dr.id in AG_OPEN ? AG_OPEN[dr.id] : i === 0 && (!!pat || drugs.length === 1);
       return '<tr class="agrow' + (isOpen ? ' open' : '') + '" data-ag="' + dr.id + '" tabindex="0" role="button" aria-expanded="' + isOpen + '"' +
           ' aria-label="' + esc(name) + ' — show or hide LiverTox summary">' +
           '<td><b>' + esc(name) + '</b>' +
@@ -2459,6 +2501,7 @@ function renderAgentTable(){
 /* ============================================================
    Tables
    ============================================================ */
+const LAB_SHORT = { alt:"ALT", ast:"AST", alp:"ALP", ggt:"GGT", tbil:"T.bili", alb:"Alb", inr:"INR" };
 function renderLabTable(){
   const t = document.getElementById("labTable");
   const labs = sortedLabs();
@@ -2472,16 +2515,17 @@ function renderLabTable(){
       const r = rValue(l);
       const isOn = on && on.id === l.id;
       const cell = function(k, dp, mult){
-        if(l[k] === null) return '<td class="num dimr">—</td>';
+        const lb = ' data-l="' + LAB_SHORT[k] + '"';
+        if(l[k] === null) return '<td class="num dimr"' + lb + '>—</td>';
         const hi = mult && l[k] >= mult;
-        return '<td class="num' + (hi ? " hi" : "") + '">' + num(l[k], dp) + '</td>';
+        return '<td class="num' + (hi ? " hi" : "") + '"' + lb + '>' + num(l[k], dp) + '</td>';
       };
-      return '<tr' + (isOn ? ' style="background:var(--surface-3)"' : '') + '>' +
+      return '<tr class="labrow"' + (isOn ? ' style="background:var(--surface-3)"' : '') + '>' +
         '<td style="white-space:nowrap">' + fmtDate(l.date) +
           (isOn ? ' <span class="chip mute" style="font-size:9px">onset</span>' : '') + '</td>' +
         cell("alt",0,3*S.uln.alt) + cell("ast",0,3*S.uln.alt) + cell("alp",0,2*S.uln.alp) +
         cell("ggt",0,null) + cell("tbil",1,2*S.uln.tbil) + cell("alb",1,null) + cell("inr",2,1.5) +
-        '<td class="num">' + (r !== null ? '<b>' + r.toFixed(1) + '</b>' : '<span class="dimr">—</span>') + '</td>' +
+        '<td class="num" data-l="R">' + (r !== null ? '<b>' + r.toFixed(1) + '</b>' : '<span class="dimr">—</span>') + '</td>' +
         '<td class="rowact no-print"><button type="button" class="ghost edit" data-elab="' + l.id + '">Edit</button>' +
         '<button type="button" class="ghost" data-xlab="' + l.id + '">Remove</button></td></tr>';
     }).join("") + '</tbody>';
@@ -2572,6 +2616,8 @@ function refsText(){
    ============================================================ */
 function render(){
   MEMO = {};                 /* invalidate derived values once per pass */
+  document.querySelector(".wrap").classList.toggle("nocase", !S.drugs.length && !S.labs.length);
+  document.getElementById("setNow").textContent = "ALT " + S.uln.alt + " · ALP " + S.uln.alp + " · bilirubin " + S.uln.tbil;
   renderChart(); renderLegend(); renderReadout();
   document.getElementById("glance").hidden = !S.labs.length;
   renderFlags(); renderAgentTable(); renderLabTable(); renderRefs();
@@ -2608,6 +2654,13 @@ function caseKeys(){
 function isExample(){
   return Object.keys(SAMPLES).some(function(n){ const x = SAMPLES[n];
     return x.caseId === S.caseId && x.drugs.map(function(r){ return r[0]; }).join() === S.drugs.map(function(d){ return d.name; }).join(); });
+}
+/* An example nobody has changed */
+function untouchedExample(){
+  return Object.keys(SAMPLES).some(function(n){ const x = SAMPLES[n], j = JSON.stringify;
+    return x.caseId === S.caseId && x.clinician === S.clinician &&
+      j(x.drugs) === j(S.drugs.map(function(d){ return [d.name, d.start, d.stop]; })) &&
+      j(x.labs) === j(S.labs.map(function(l){ return [l.date, l.alt, l.ast, l.alp, l.ggt, l.tbil, l.alb, l.inr]; })); });
 }
 function syncViews(){
   const have = caseKeys(), mine = isExample() ? [] : have;
@@ -3365,7 +3418,7 @@ function dbMatches(e){
 }
 
 function renderDbCats(){
-  const counts = { all: 0, A:0, B:0, C:0, D:0, "E*":0, E:0 };
+  const counts = { all: 0, A:0, B:0, C:0, D:0, "E*":0, E:0, "N/A":0 };
   Object.keys(DB).forEach(function(k){
     counts.all++;
     if(counts[catGroup(DB[k].cat)] !== undefined) counts[catGroup(DB[k].cat)]++;
@@ -3416,6 +3469,7 @@ function renderDbList(){
 function toggleDbRow(row){
   const open = row.classList.toggle("open");
   row.setAttribute("aria-expanded", String(open));
+  fitMore(row);
 }
 
 function useAgent(k){
@@ -3571,17 +3625,18 @@ function lkPick(k){
 function lkRow(k){
   const e = DB[k], open = LK.open.has(k), inCase = LINKED.has(k);
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
-    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + (inCase ? '<small>In case timeline</small>' : '') + '</td>' +
+    '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + '</td>' +
     '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
     '<td>' + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
+    '<tr class="lkact"><td colspan="3"><div><button type="button"' + (inCase ? ' data-lkshow="' : ' class="primary" data-lkcase="') + k + '" aria-label="' + esc(e.g) + (inCase ? ': see in case timeline">In case &#10003; See timeline' : ': add to case timeline">+ Add to case timeline') + '</button>' +
+      (LK.mode === "drugs" ? '<button type="button" class="ghost" data-lkdrop="' + k + '" aria-label="Remove ' + esc(e.g) + '">&times; Remove</button>' : '') + '</div></td></tr>' +
     '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
       '<p class="why"><b>' + e.cat + ':</b> ' + esc(CAT_TEXT[e.cat]) + '. ' + (e.cat === "N/A" ? esc([e.cls].concat(e.a).join(" · ")) : esc(lkAlso(e))) + '</p>' +
       (patBasis(e) ? '<p class="sum"><b>Pattern from ' + (patBasis(e) === "single report" ? "a single report" : patBasis(e) === "mention only" ? "a mention only" : "a few reports") + '.</b> <a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">Read the LiverTox page &#8599;</a></p>' : '') +
       (PAT_NOTE[e.g] ? '<p class="sum">Pattern note: ' + esc(PAT_NOTE[e.g]) + '</p>' : '') +
       (e.s && e.cat !== "N/A" ? '<p class="sum">' + esc(e.s) + '</p>' : '') +
-      (patBasis(e) || e.cat === "N/A" ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') +
       infoRows(e) +
-      '<p class="sum"><button type="button" data-lk' + (inCase ? 'show' : 'case') + '="' + k + '">' + (inCase ? 'See in case timeline' : 'Add to case timeline') + '</button></p></td></tr>';
+      (patBasis(e) || e.cat === "N/A" ? '' : '<p class="sum"><a href="' + chapterUrl(e) + '" target="_blank" rel="noopener">LiverTox &#8599;</a></p>') + '</td></tr>';
 }
 function lkChips(id, opts, on){
   document.getElementById(id).innerHTML = opts.map(function(o){
@@ -3597,9 +3652,7 @@ function renderLookup(){
   document.getElementById("lkDrugs").hidden = find;
   document.getElementById("lkFind").hidden = !find;
   lkRenderSug();
-  document.getElementById("lkPicked").innerHTML = LK.picked.map(function(k){
-    return '<button type="button" data-lkdrop="' + k + '" aria-label="Remove ' + esc(DB[k].g) + '">' + esc(DB[k].g) + ' &times;</button>';
-  }).join("") + (LK.picked.length > 1 ? (LK.picked.some(function(k){ return !LINKED.has(k); }) ? '<button type="button" data-lktocase="1">Add all to case timeline</button>' : '') + '<button type="button" data-lkdrop="*">Clear all</button>' : '');
+  document.getElementById("lkPicked").innerHTML = (LK.picked.length > 1 ? (LK.picked.some(function(k){ return !LINKED.has(k); }) ? '<button type="button" class="primary" data-lktocase="1">Add all to case timeline</button>' : '') + '<button type="button" data-lkdrop="*">Clear all</button>' : "");
   lkChips("lkPat", [["all","All"],["Hepatocellular","Hepatocellular"],["Cholestatic","Cholestatic"],["Mixed","Mixed"],["None","No injury"]], LK.pat);
   lkChips("lkCat", [["all","All"]].concat(CAT_ORDER.map(function(c){ return [c, c]; })), LK.cat);
   const q = LK.q.trim().toLowerCase();
@@ -3615,6 +3668,7 @@ function renderLookup(){
     : '<p class="lkmsg">' + (find ? "No drug in this list matches. That does not mean none causes it." : "Add a drug to see its likelihood of causing liver injury and its usual pattern.") + '</p>';
   const other = find || isExample() ? [] : S.drugs.filter(function(d){ return !matchAgent(d.name); }).map(function(d){ return d.name; });
   if(other.length) document.getElementById("lkOut").insertAdjacentHTML("beforeend", '<p class="lkmsg">Also in the case, not in LiverTox database: ' + esc(other.join(", ")) + '.</p>');
+  fitMore(document.getElementById("lkOut"));
   document.getElementById("lkKey").innerHTML = CAT_ORDER.map(function(c){
     return '<div><span class="cat ' + catCls(c) + '">' + c + '</span>' + esc(CAT_TEXT[c]) + '</div>';
   }).join("") + '<div>[HD] after a letter: the injury is from high doses.</div>' +
@@ -3710,7 +3764,9 @@ function init(){
     return '<option value="' + k + '">' + esc(SAMPLES[k].name) + '</option>';
   }).join("");
 
-  if(!load()) { loadSample("tb", true); } else { syncForm(); render(); }
+  load();
+  if(untouchedExample()) S = Object.assign(blankCase(), { uln:S.uln });   /* start empty, not on the example older versions opened with */
+  syncForm(); render();
 
   document.getElementById("loadSample").addEventListener("click", function(){ if(!SAMPLES[sel.value]) return; keepForUndo(); PENDING.forEach(function(k){ SKIP.add(k); }); loadSample(sel.value); syncViews(); });
   document.getElementById("clearAll").addEventListener("click", function(){
@@ -3836,7 +3892,7 @@ function init(){
   let rt;
   window.addEventListener("resize", function(){
     clearTimeout(rt);
-    rt = setTimeout(function(){ renderChart(); }, 140);
+    rt = setTimeout(function(){ renderChart(); fitMore(document); }, 140);
   });
 }
 init();
@@ -3857,12 +3913,15 @@ const changelogData=[
    "Quick lookup: the search box sits higher, and the A to E key opens from “What do A–E mean?”.",
    "On a phone the chart fits the screen and each drug in the assessment reads as a card, with no sideways scrolling.",
    "References start folded.",
+   "Case timeline opens empty; the examples load only when asked for. Drugs and labs come first, and patient ID, upper limits and chart settings sit under “Case settings”.",
+   "In the assessment only the best match starts open. On a phone the lab log shows one card per date with every value.",
+   "Drug details put latency and severity first, with “Show more” for long text.",
    "“Clear case” and “Load example” can be taken back with Undo.",
    "Quick lookup: “Add all to case timeline” sends every picked drug over to have its dates filled in.",
    "56 drugs with no usual pattern now show what LiverTox describes (such as sinusoidal obstruction, decompensation or hepatitis B reactivation) in place of N/A.",
    "Every likelihood rating now comes from the drug’s own LiverTox page. The master list (January 30, 2026) only decides which drugs are listed. Drugs not on it (agomelatine, carbimazole, colistin, creatine, fusidic acid) now show N/A, \u201cNot in LiverTox database\u201d.",
    "Corrected: ampicillin-sulbactam is rated C (cholestatic) from its LiverTox page, and testosterone is rated E (master list). Sulfinpyrazone shows N/A: the A on the master list looks like a mistake. Estriol and estrone no longer show a summary from another drug’s page. Drug details now list brand, primary and secondary class, latency, severity and the date LiverTox last updated the page.",
-   "Quick lookup and Case timeline now share one drug list: drugs in your case appear in the lookup, and drugs you look up wait in the case for a start date. Each drug has a button to the other view.",
+   "Quick lookup and Case timeline now share one drug list: drugs in your case appear in the lookup, and drugs you look up wait in the case for a start date. “Add to case timeline” sits under each drug.",
    "Every drug page in LiverTox read again: 58 summaries corrected, 82 missing ones added, 12 brand names added, and drug class labels fixed.",
    "75 ratings changed to match the page. Where a page rates a drug class as a whole, or gives no rating, the drug says so.",
    "38 more drugs (such as Ba Jiao Lian and the CFTR drugs) show the enzyme changes LiverTox describes in place of N/A. Kombucha tea shows the usnic acid pattern; cardarine, ibutamoren and stenabolic show the SARM pattern. CFTR triple therapy now shows its boxed warning and liver test schedule."
