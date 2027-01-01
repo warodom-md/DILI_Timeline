@@ -3979,6 +3979,7 @@ const changelogData=[
   "version": "v1.8.2",
   "date": "January 1, 2027",
   "features": [
+   "Thai language: a ไทย / EN button turns the app’s screens to Thai. Drug names, LiverTox text, the chart, the A4 report and the CSV stay in English.",
    "The app is now called DILI Checker. Saved cases and links still work.",
    "New look: a tinted header with a liver warning icon. The LiverTox link and drug count are at the bottom.",
    "Start with one tap: recent and common drugs are buttons on the first screen.",
@@ -4189,6 +4190,7 @@ paint();
     document.querySelectorAll(SEL).forEach(function(b){
       if(b.closest('[role=dialog],dialog,.modal,.zcl-modal,.zcl-back,.sheet-doc,.sheet-bar'))return;
       if(b.parentElement&&b.parentElement.closest(SEL))return;
+      if(b.dataset.zk){prev=b.dataset.zk;return;}
       var h=b.querySelector(HEAD)||b.querySelector('h1,h2,h3,h4'),tx=(h?h.textContent:b.textContent.slice(0,60))||'',k=null;
       for(var j=0;j<KW.length;j++)if(KW[j][0].test(tx)){k=KW[j][1];break;}
       if(!k||(k===prev&&k!=='red'&&k!=='amber')){k=CYC[i++%CYC.length];if(k===prev)k=CYC[i++%CYC.length];}
@@ -4336,4 +4338,279 @@ header.masthead *{-webkit-text-fill-color:currentColor!important}
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(run, 450); });
   run(); setTimeout(run, 500);
 })("header.masthead", "")</script>
-<!-- </bedside-tint> -->
+<!-- </bedside-tint> --><!-- <dili-thai> -->
+<style id="dili-thai-style">
+.thbtn{height:28px;min-width:40px;flex:0 0 auto;padding:0 10px;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#475569);font:700 12px var(--sans);cursor:pointer}
+@media (max-width:640px){.thbtn{min-height:44px;min-width:44px}}
+@media screen and (max-width:600px){
+html[lang=th] #agentTable tr.agrow > td:nth-child(3)::before{content:"วันเริ่ม"}
+html[lang=th] #agentTable tr.agrow > td:nth-child(4)::before{content:"วันหยุด"}
+html[lang=th] #agentTable tr.agrow > td:nth-child(5)::before{content:"ระยะแฝง"}
+html[lang=th] #agentTable tr.agrow > td:nth-child(6)::before{content:"รูปแบบที่พบบ่อย"}
+html[lang=th] #agentTable tr.agrow > td:nth-child(7)::before{content:"ความเข้ากัน"}
+html[lang=th] #agentTable tr.agrow > td:nth-child(8)::before{content:"ช่วงเวลา"}
+}
+</style>
+<script id="dili-thai">
+/* Thai for the app's own screens. The page is written in English; this swaps the words on screen and swaps them back.
+   Drug names, LiverTox text, medical terms, the chart, the A4 report and the CSV stay English.
+   A new English sentence in the app needs its line here, or it simply shows in English. */
+(function(){
+"use strict";
+const KEY = "dili-lang";
+/* whole pieces of text: English | Thai */
+const T = [
+/* header and views */
+["Scan with a Thai banking app (PromptPay / Thai QR Payment).","สแกนด้วยแอปธนาคารของไทย (พร้อมเพย์ / Thai QR Payment)"],["Donations are voluntary and do not change the content of the guide.","การสนับสนุนเป็นไปตามความสมัครใจ และไม่มีผลต่อเนื้อหาของคู่มือ"],["Auto","อัตโนมัติ"],["Light","สว่าง"],["Dark","มืด"],["Colour theme","ธีมสี"],["Donate","สนับสนุน"],["Support this guide","สนับสนุนแอปนี้"],["View","มุมมอง"],
+["Quick lookup","ค้นหาเร็ว"],["Case timeline","ไทม์ไลน์ผู้ป่วย"],["Collapse all","ย่อทั้งหมด"],["Expand all","ขยายทั้งหมด"],
+/* quick lookup */
+["Lookup direction","วิธีค้นหา"],["Check drugs","ตรวจสอบยา"],["Find by liver injury","ค้นหาตามการบาดเจ็บของตับ"],["Add one or more drugs","เพิ่มยาหนึ่งตัวหรือหลายตัว"],
+["Generic or brand name","ชื่อสามัญหรือชื่อการค้า"],["Usual injury pattern","รูปแบบการบาดเจ็บที่พบบ่อย"],["Injury pattern","รูปแบบการบาดเจ็บ"],["Likelihood","โอกาสก่อโรค"],["Likelihood category","ระดับโอกาสก่อโรค"],
+["Drug or class","ยาหรือกลุ่มยา"],["e.g. statin, macrolide","เช่น statin, macrolide"],["What do A–E mean?","A–E หมายถึงอะไร"],["Recent","ล่าสุด"],["Common on the ward","พบบ่อยบนหอผู้ป่วย"],
+["All","ทั้งหมด"],["No injury","ไม่มีการบาดเจ็บ"],["none","ไม่มี"],["Drug","ยา"],["Usual pattern","รูปแบบที่พบบ่อย"],["Add all to case timeline","เพิ่มทั้งหมดในไทม์ไลน์ผู้ป่วย"],["Clear all","ล้างทั้งหมด"],
+["+ Add to case timeline","+ เพิ่มในไทม์ไลน์ผู้ป่วย"],["In case ✓ See timeline","อยู่ในเคสแล้ว ✓ ดูไทม์ไลน์"],["× Remove","× นำออก"],["Read the LiverTox page ↗","อ่านหน้า LiverTox ↗"],["Search LiverTox ↗","ค้นใน LiverTox ↗"],
+["is not among the","ไม่อยู่ในรายการ"],["No drug in this list matches. That does not mean none causes it.","ไม่พบยาที่ตรงในรายการนี้ ไม่ได้หมายความว่าไม่มียาใดเป็นสาเหตุ"],
+["[HD] after a letter: the injury is from high doses.","[HD] หลังตัวอักษร: การบาดเจ็บเกิดจากขนาดยาสูง"],
+["Ratings: LiverTox master list, updated January 30, 2026. Patterns: LiverTox chapter text, read December 30, 2026. Two or three patterns: LiverTox describes each. N/A: LiverTox states no pattern. Single report, a few reports or mention only: not a stated usual pattern.","ระดับ: อ้างอิง LiverTox master list ปรับปรุง 30 มกราคม 2026 รูปแบบ: จากเนื้อหาแต่ละบทของ LiverTox อ่านเมื่อ 30 ธันวาคม 2026 ถ้าระบุสองหรือสามรูปแบบ แปลว่า LiverTox บรรยายไว้ทุกแบบ N/A: LiverTox ไม่ได้ระบุรูปแบบ ส่วน single report, a few reports หรือ mention only ไม่ใช่รูปแบบที่พบบ่อยที่ระบุไว้"],
+["Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; open LiverTox for the authoritative entry. A drug missing from this list is not a safe drug.","ระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บสรุปย่อจาก LiverTox สำหรับใช้ข้างเตียง โปรดเปิด LiverTox เพื่อดูข้อมูลฉบับเต็ม ยาที่ไม่มีในรายการนี้ไม่ได้แปลว่าปลอดภัย"],
+["Well established","ยืนยันชัดเจน"],["Highly likely","เป็นไปได้สูงมาก"],["Probable","น่าจะเป็น"],["Possible","อาจเป็นไปได้"],["Unlikely","ไม่น่าเป็น"],["Suspected","สงสัย"],["Not in LiverTox database","ไม่มีในฐานข้อมูล LiverTox"],
+["Latency","ระยะแฝง"],["Severity","ความรุนแรง"],["Brand","ชื่อการค้า"],["Primary class","กลุ่มยาหลัก"],["Secondary class","กลุ่มยารอง"],["Page updated","หน้า LiverTox ปรับปรุงเมื่อ"],["Show more","แสดงเพิ่ม"],["Show less","ย่อ"],
+["single report","รายงานรายเดียว"],["a few reports","รายงานไม่กี่ราย"],["mention only","กล่าวถึงเท่านั้น"],["single report ↗","รายงานรายเดียว ↗"],["a few reports ↗","รายงานไม่กี่ราย ↗"],["mention only ↗","กล่าวถึงเท่านั้น ↗"],
+["Pattern from a single report.","รูปแบบนี้มาจากรายงานรายเดียว"],["Pattern from a few reports.","รูปแบบนี้มาจากรายงานไม่กี่ราย"],["Pattern from a mention only.","รูปแบบนี้มาจากการกล่าวถึงเท่านั้น"],
+/* at a glance */
+["At a glance","สรุปภาพรวม"],["Pattern at onset","รูปแบบตอนเริ่มเกิด"],["Pattern, latest draw","รูปแบบจากผลเลือดล่าสุด"],["ALT and ALP both needed","ต้องมีทั้ง ALT และ ALP"],["not recorded","ไม่ได้บันทึก"],
+["Met","เข้าเกณฑ์"],["Not met","ไม่เข้าเกณฑ์"],["ALT ≥3× with bilirubin ≥2× and R ≥5","ALT ≥3× ร่วมกับ bilirubin ≥2× และ R ≥5"],["Awaiting data","รอข้อมูล"],
+["Enter at least one set of liver chemistries to calculate R, injury pattern and Hy’s Law.","ใส่ผลตรวจการทำงานของตับอย่างน้อยหนึ่งครั้ง เพื่อคำนวณ R รูปแบบการบาดเจ็บ และ Hy’s Law"],
+["Add liver chemistries to date the injury and grade its severity.","เพิ่มผลตรวจการทำงานของตับ เพื่อระบุวันเริ่มบาดเจ็บและประเมินความรุนแรง"],
+["Hepatocellular injury with jaundice and no biliary obstruction carries roughly a one-in-ten risk of death or transplantation. Treat as potentially serious and monitor closely.","การบาดเจ็บแบบ hepatocellular ร่วมกับดีซ่านโดยไม่มีการอุดตันของท่อน้ำดี มีความเสี่ยงเสียชีวิตหรือต้องปลูกถ่ายตับประมาณ 1 ใน 10 ให้ถือว่าอาจรุนแรงและติดตามใกล้ชิด"],
+["Coagulopathy with jaundice","การแข็งตัวของเลือดผิดปกติร่วมกับดีซ่าน"],
+["No draw yet reaches the biochemical threshold for DILI (ALT ≥5× ULN, or ALP ≥2× ULN, or ALT ≥3× with bilirubin ≥2×). Latency and dechallenge below are measured from the first qualifying draw once one exists.","ยังไม่มีผลเลือดครั้งใดถึงเกณฑ์ชีวเคมีของ DILI (ALT ≥5× ULN หรือ ALP ≥2× ULN หรือ ALT ≥3× ร่วมกับ bilirubin ≥2×) ระยะแฝงและ dechallenge ด้านล่างจะนับจากผลครั้งแรกที่เข้าเกณฑ์เมื่อมี"],
+["No red-flag threshold crossed","ไม่ถึงเกณฑ์สัญญาณอันตราย"],["Neither Hy’s Law nor coagulopathy with jaundice is present in the recorded draws.","ผลเลือดที่บันทึกไว้ไม่เข้า Hy’s Law และไม่มีการแข็งตัวของเลือดผิดปกติร่วมกับดีซ่าน"],
+/* case data */
+["Case data","ข้อมูลผู้ป่วย"],["Drugs, labs and settings","ยา ผลเลือด และการตั้งค่า"],["Add a drug and a liver result to start, or load an example.","เริ่มโดยเพิ่มยาและผลตรวจตับ หรือโหลดตัวอย่าง"],
+["Load example","โหลดตัวอย่าง"],["Clear case","ล้างเคส"],["Undo","เลิกทำ"],["Add exposure","เพิ่มยาที่ได้รับ"],["Save exposure","บันทึกยา"],["Cancel edit","ยกเลิกการแก้ไข"],
+["Agent","ยา/สาร"],["Start typing a drug or supplement","พิมพ์ชื่อยาหรืออาหารเสริม"],["Started","วันเริ่ม"],["Stopped","วันหยุด"],["Leave the stop date empty for an agent still being taken.","ถ้ายังใช้อยู่ ให้เว้นวันหยุดว่างไว้"],
+["Add liver chemistry","เพิ่มผลตรวจตับ"],["Date","วันที่"],["ratio","อัตราส่วน"],["Add result","เพิ่มผลตรวจ"],["Save result","บันทึกผล"],
+["A date plus any one value is enough. Blank fields stay blank rather than plotting as zero.","ใส่วันที่กับค่าใดค่าหนึ่งก็พอ ช่องที่เว้นว่างจะไม่ถูกนับเป็นศูนย์"],
+["Case settings","การตั้งค่าเคส"],["Upper limits:","ค่าปกติสูงสุด:"],["Case / patient ID","รหัสเคส / ผู้ป่วย"],["e.g. 45 M, ward 7","เช่น ชาย 45 ปี หอ 7"],["Clinician","แพทย์"],["Attending","แพทย์เจ้าของไข้"],["Assessment date","วันที่ประเมิน"],
+["Onset marker","เส้นบอกวันเริ่มเกิด"],["First lab meeting DILI criteria","ผลแรกที่เข้าเกณฑ์ DILI"],["Peak ALT","ALT สูงสุด"],["Peak bilirubin","Bilirubin สูงสุด"],["Hidden","ซ่อน"],["Time axis","แกนเวลา"],["Compress empty stretches","ย่อช่วงที่ไม่มีข้อมูล"],["Strictly proportional","ตามสัดส่วนจริง"],
+["ALT upper limit of normal (U/L)","ค่าปกติสูงสุดของ ALT (U/L)"],["ALP upper limit of normal (U/L)","ค่าปกติสูงสุดของ ALP (U/L)"],["Bilirubin upper limit of normal (mg/dL)","ค่าปกติสูงสุดของ bilirubin (mg/dL)"],
+["R = (ALT ÷ ALT ULN) ÷ (ALP ÷ ALP ULN). Local reference ranges vary, so set your laboratory’s own limits — every R value, threshold and Hy’s Law check on this page recalculates from them.","R = (ALT ÷ ALT ULN) ÷ (ALP ÷ ALP ULN) ค่าอ้างอิงแต่ละห้องปฏิบัติการต่างกัน ให้ใส่ค่าของโรงพยาบาลคุณ ค่า R เกณฑ์ต่าง ๆ และ Hy’s Law ในหน้านี้จะคำนวณใหม่ตามนั้น"],
+["From your lookup. Give each drug a start date; leave “Stopped” empty if it is still taken.","มาจากการค้นหา ใส่วันเริ่มของยาแต่ละตัว ถ้ายังใช้อยู่ให้เว้นช่อง “วันหยุด” ว่างไว้"],["An example case is open: press Clear case first to start your own.","กำลังเปิดเคสตัวอย่าง กด “ล้างเคส” ก่อนเริ่มเคสของคุณ"],["Add these exposures","เพิ่มยาเหล่านี้"],["Cancel","ยกเลิก"],
+["Isoniazid · hepatocellular injury on TB therapy","Isoniazid · hepatocellular injury ระหว่างรักษาวัณโรค"],["Amoxicillin-clavulanate · cholestatic injury after the course ended","Amoxicillin-clavulanate · cholestatic injury หลังหยุดยาแล้ว"],
+["Polypharmacy · which of two hepatotoxins fits the timeline","ได้ยาหลายตัว · ยาพิษต่อตับตัวใดเข้ากับไทม์ไลน์"],["Green tea extract · supplement-associated injury meeting Hy’s Law","Green tea extract · ตับบาดเจ็บจากอาหารเสริมที่เข้า Hy’s Law"],
+/* timeline and assessment */
+["Timeline","ไทม์ไลน์"],["Exposure windows against liver chemistry","ช่วงได้รับยาเทียบกับผลตรวจตับ"],["Add an exposure or a set of liver chemistries to draw the timeline.","เพิ่มยาหรือผลตรวจตับเพื่อวาดไทม์ไลน์"],
+["Bar colour = LiverTox likelihood:","สีแถบ = โอกาสก่อโรคตาม LiverTox:"],["A/B established","A/B ยืนยันแล้ว"],["C/D probable","C/D น่าจะเป็น"],["E unlikely","E ไม่น่าเป็น"],
+["Hatched columns mark stretches with no drug event and no blood draw, collapsed to keep the informative period legible. Latency and duration figures elsewhere on this page are always true elapsed days. Switch to a strictly proportional axis under Case data.","แถบลายคือช่วงที่ไม่มีเหตุการณ์เรื่องยาและไม่มีการเจาะเลือด ย่อไว้เพื่อให้ช่วงสำคัญอ่านได้ ระยะแฝงและระยะเวลาที่แสดงในหน้านี้เป็นจำนวนวันจริงเสมอ เปลี่ยนเป็นแกนตามสัดส่วนจริงได้ที่ข้อมูลผู้ป่วย"],
+["Assessment","การประเมิน"],["Agents against the LiverTox record","เทียบยาแต่ละตัวกับข้อมูล LiverTox"],["Sorted by match with the injury pattern · tap a row for details","เรียงตามความเข้ากับรูปแบบการบาดเจ็บ · แตะแถวเพื่อดูรายละเอียด"],
+["No exposures recorded. Add an agent above and its LiverTox entry appears here.","ยังไม่มียาที่บันทึก เพิ่มยาด้านบนแล้วข้อมูล LiverTox จะแสดงที่นี่"],
+["Cat","ระดับ"],["Typical","รูปแบบที่พบบ่อย"],["Fit","ความเข้ากัน"],["Timing","ช่วงเวลา"],["Timing:","ช่วงเวลา:"],["Dechallenge:","Dechallenge:"],["ongoing","ยังใช้อยู่"],["Edit","แก้ไข"],["Remove","ลบ"],
+["Matches","เข้ากัน"],["Partial","เข้ากันบางส่วน"],["Atypical","ไม่ตรงแบบ"],["Not hepatotoxic","ไม่เป็นพิษต่อตับ"],["No onset","ยังไม่ทราบวันเริ่ม"],["Excluded","ตัดออกได้"],["Compatible","เข้าได้"],["Ongoing","ยังใช้อยู่"],["No data","ไม่มีข้อมูล"],["Positive","เป็นบวก"],["Inconclusive","สรุปไม่ได้"],
+["Add liver chemistry to date the injury","เพิ่มผลตรวจตับเพื่อระบุวันเริ่มบาดเจ็บ"],["Injury preceded the first dose","ตับบาดเจ็บก่อนได้ยาครั้งแรก"],["Agent has not been stopped","ยังไม่ได้หยุดยา"],
+["Not in the local reference set — search LiverTox directly for its likelihood category and typical pattern.","ไม่มีในชุดข้อมูลอ้างอิงของแอป ให้ค้นระดับโอกาสก่อโรคและรูปแบบใน LiverTox โดยตรง"],["See in Quick lookup","ดูในค้นหาเร็ว"],
+["Laboratory","ห้องปฏิบัติการ"],["Liver chemistry log","บันทึกผลตรวจตับ"],["No liver chemistries recorded.","ยังไม่มีผลตรวจตับ"],["onset","เริ่มเกิด"],
+/* sources and export */
+["Sources","แหล่งอ้างอิง"],["References","เอกสารอ้างอิง"],["Copy references","คัดลอกเอกสารอ้างอิง"],["Full citations","รายการอ้างอิงฉบับเต็ม"],
+["Source of every likelihood category and injury pattern shown here","ที่มาของระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บทั้งหมดในแอป"],["Injury patterns, latency and dechallenge","รูปแบบการบาดเจ็บ ระยะแฝง และ dechallenge"],["CIOMS/RUCAM timing criteria behind the timing verdict","เกณฑ์ช่วงเวลา CIOMS/RUCAM ที่ใช้ตัดสิน"],
+["DILI case definition, the R value and the onset threshold","นิยามผู้ป่วย DILI ค่า R และเกณฑ์วันเริ่มเกิด"],["DILI types and phenotypes, NEJM review","ชนิดและลักษณะของ DILI บทความทบทวนใน NEJM"],["Source of the Hy’s Law criteria applied on this page","ที่มาของเกณฑ์ Hy’s Law ที่ใช้ในหน้านี้"],
+["LiverTox page","หน้า LiverTox"],["N/A · search","N/A · ค้นหา"],["Citation coverage.","ความครอบคลุมของการอ้างอิง"],
+["Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; they are not verbatim text. Open the linked chapter for the authoritative entry, its case series and its own bibliography. This tool supports case documentation and teaching — it does not establish causality and does not replace clinical judgement or formal RUCAM adjudication.","ระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บสรุปย่อจาก LiverTox สำหรับใช้ข้างเตียง ไม่ใช่ข้อความต้นฉบับ โปรดเปิดบทที่ลิงก์ไว้เพื่อดูข้อมูลฉบับเต็ม รายงานผู้ป่วย และเอกสารอ้างอิง เครื่องมือนี้ช่วยบันทึกเคสและการสอน ไม่ได้พิสูจน์ความเป็นเหตุเป็นผล และไม่แทนดุลยพินิจทางคลินิกหรือการประเมิน RUCAM อย่างเป็นทางการ"],
+["Export","ส่งออก"],["A two-page A4 report — timeline and data on page one, assessment and references on page two — or the raw case data as CSV.","รายงาน A4 สองหน้า (ภาษาอังกฤษ) หน้าแรกเป็นไทม์ไลน์และข้อมูล หน้าสองเป็นการประเมินและเอกสารอ้างอิง หรือส่งออกข้อมูลดิบเป็น CSV"],
+["Data as CSV","ข้อมูลเป็น CSV"],["Export A4 report","ส่งออกรายงาน A4"],["A4 case report","รายงานผู้ป่วย A4"],["Page one carries the timeline and both data tables; page two carries the assessment and references.","หน้าแรกมีไทม์ไลน์และตารางข้อมูลทั้งสอง หน้าสองมีการประเมินและเอกสารอ้างอิง"],
+["Close","ปิด"],["Save PDF","บันทึก PDF"],["Save JPG","บันทึก JPG"],["Print…","พิมพ์…"],["Rendering…","กำลังสร้าง…"],["Rendering both pages…","กำลังสร้างทั้งสองหน้า…"],
+["Save PDF writes both pages as a real A4 file. Print… opens the browser dialog instead.","“บันทึก PDF” สร้างไฟล์ A4 ทั้งสองหน้า ส่วน “พิมพ์…” จะเปิดหน้าต่างพิมพ์ของเบราว์เซอร์"],
+["Print dialog requested — pick A4 and “Save as PDF”. Nothing happened? Use Render as JPG.","เรียกหน้าต่างพิมพ์แล้ว เลือก A4 และ “Save as PDF” ถ้าไม่มีอะไรเกิดขึ้น ให้ใช้ “บันทึก JPG”"],
+["This viewer blocks printing. Use Render as JPG, or open the saved HTML file directly and print from there.","หน้าจอนี้ไม่อนุญาตให้พิมพ์ ให้ใช้ “บันทึก JPG” หรือเปิดไฟล์ HTML ที่บันทึกไว้แล้วพิมพ์"],
+["Save cancelled.","ยกเลิกการบันทึกแล้ว"],["A save prompt is already open — answer that one first.","มีหน้าต่างบันทึกเปิดอยู่ ให้ตอบหน้าต่างนั้นก่อน"],["This browser blocked the download.","เบราว์เซอร์นี้ปิดกั้นการดาวน์โหลด"],
+["Two A4 JPGs at 2× (1588 × 2246). If nothing downloaded, right-click or long-press each page above and save the image.","JPG ขนาด A4 สองภาพ ความละเอียด 2× (1588 × 2246) ถ้าไม่ดาวน์โหลด ให้คลิกขวาหรือกดค้างที่แต่ละหน้าด้านบนแล้วบันทึกภาพ"],
+["Could not build the PDF here. Try Save JPG, or open the saved HTML file and print from there.","สร้าง PDF ที่นี่ไม่ได้ ลอง “บันทึก JPG” หรือเปิดไฟล์ HTML ที่บันทึกไว้แล้วพิมพ์"],
+["Could not rasterise the pages here. Right-click or long-press each page above to save it instead.","สร้างภาพที่นี่ไม่ได้ ให้คลิกขวาหรือกดค้างที่แต่ละหน้าด้านบนเพื่อบันทึก"],
+["Case data as CSV","ข้อมูลผู้ป่วยเป็น CSV"],["Paste into Excel, Sheets or Numbers. Exposures, every liver chemistry with its R value, and the reference list.","วางใน Excel, Sheets หรือ Numbers ได้ มีรายการยา ผลตรวจตับทุกครั้งพร้อมค่า R และเอกสารอ้างอิง"],
+["Copy to clipboard","คัดลอก"],["Download .csv","ดาวน์โหลด .csv"],["Everything is selectable above — copy manually if the buttons are blocked in this viewer.","เลือกข้อความด้านบนได้ทั้งหมด ถ้าปุ่มใช้ไม่ได้ให้คัดลอกเอง"],
+["Copied. Paste into a spreadsheet.","คัดลอกแล้ว นำไปวางในตารางคำนวณได้"],["This viewer blocks clipboard access. The text is selected — press Ctrl+C (or Cmd+C) to copy it.","หน้าจอนี้ปิดกั้นคลิปบอร์ด ข้อความถูกเลือกไว้แล้ว กด Ctrl+C (หรือ Cmd+C) เพื่อคัดลอก"],["Preparing the file…","กำลังเตรียมไฟล์…"],
+/* agent index */
+["Reference set","ชุดข้อมูลอ้างอิง"],["LiverTox agent index","ดัชนียา LiverTox"],["Search generic name, brand name or drug class","ค้นชื่อสามัญ ชื่อการค้า หรือกลุ่มยา"],["Every agent","ยาทั้งหมด"],["Use","ใช้"],
+["A/B established · C probable · D possible · E* suspected · E unlikely","A/B ยืนยันแล้ว · C น่าจะเป็น · D อาจเป็นไปได้ · E* สงสัย · E ไม่น่าเป็น"],
+["No agent matches that search. Absence here is not evidence of safety — search LiverTox directly.","ไม่พบยาที่ตรงกับคำค้น การไม่พบไม่ได้แปลว่าปลอดภัย ให้ค้นใน LiverTox โดยตรง"],
+/* messages */
+["These drugs are already in the case.","ยาเหล่านี้อยู่ในเคสแล้ว"],["Give at least one drug a start date.","ใส่วันเริ่มของยาอย่างน้อยหนึ่งตัว"],["Enter an agent name.","ใส่ชื่อยา"],["A start date is required to place the exposure.","ต้องใส่วันเริ่มยา"],["The stop date falls before the start date.","วันหยุดยาอยู่ก่อนวันเริ่ม"],
+["A date is required for the result.","ต้องใส่วันที่ของผลตรวจ"],["Enter at least one value alongside the date.","ใส่ค่าอย่างน้อยหนึ่งค่าพร้อมวันที่"],["Lab values cannot be negative.","ค่าผลตรวจติดลบไม่ได้"],
+["Case cleared.","ล้างเคสแล้ว"],["Case restored.","กู้คืนเคสแล้ว"],["Removed from the lookup only. Still in the case timeline.","นำออกจากการค้นหาเท่านั้น ยังอยู่ในไทม์ไลน์ผู้ป่วย"],
+/* donate and update log */
+["This guide is free to use. If it helps your practice, you can support its development by scanning this PromptPay QR code with your banking app.","แอปนี้ใช้ได้ฟรี หากเป็นประโยชน์ต่อการทำงาน สามารถสนับสนุนการพัฒนาได้โดยสแกน QR พร้อมเพย์นี้ด้วยแอปธนาคาร"],
+["What's new","มีอะไรใหม่"],["Version history","ประวัติเวอร์ชัน"],["New","ใหม่"],["Fixed","แก้ไขแล้ว"],
+["Thai language: a ไทย / EN button turns the app’s screens to Thai. Drug names, LiverTox text, the chart, the A4 report and the CSV stay in English.","ภาษาไทย: ปุ่ม ไทย / EN เปลี่ยนหน้าจอของแอปเป็นภาษาไทย ชื่อยา ข้อความจาก LiverTox กราฟ รายงาน A4 และ CSV ยังเป็นภาษาอังกฤษ"]
+];
+const CATS = [
+["Well established cause of liver injury (more than 50 published cases)","สาเหตุของตับบาดเจ็บที่ยืนยันชัดเจน (มีรายงานมากกว่า 50 ราย)"],
+["Highly likely cause (12 to 50 published cases)","เป็นสาเหตุได้สูงมาก (มีรายงาน 12 ถึง 50 ราย)"],
+["Probable cause, reported uncommonly (fewer than 12 cases)","น่าจะเป็นสาเหตุ แต่มีรายงานไม่บ่อย (น้อยกว่า 12 ราย)"],
+["Possible cause, only single case reports","อาจเป็นสาเหตุ มีเพียงรายงานผู้ป่วยรายเดียว"],
+["Unlikely cause: no convincing evidence of liver injury","ไม่น่าเป็นสาเหตุ: ไม่มีหลักฐานที่น่าเชื่อถือว่าทำให้ตับบาดเจ็บ"],
+["Unproven but suspected cause: no convincing published cases","สงสัยว่าเป็นสาเหตุแต่ยังไม่พิสูจน์: ไม่มีรายงานที่น่าเชื่อถือ"],
+["Not in LiverTox database","ไม่มีในฐานข้อมูล LiverTox"]];
+const MAP = new Map(); T.forEach(function(x){ MAP.set(norm(x[0]), x[1]); });
+function norm(s){ return s.replace(/\s+/g, " ").trim(); }
+function word(s){ return MAP.get(norm(s)) || s; }
+/* a rating sentence, with what may follow it: the high-dose note and other brand names */
+function cat(s){
+  for(let i = 0; i < CATS.length; i++){
+    if(s.indexOf(CATS[i][0]) !== 0) continue;
+    return (CATS[i][1] + s.slice(CATS[i][0].length)).replace(". [HD]: the injury is from high doses", " [HD]: การบาดเจ็บเกิดจากขนาดยาสูง").replace(/\. Also: /, " ชื่ออื่น: ").replace(/([ก-๙)])\.(?=\s|$)/, "$1");
+  }
+  return null;
+}
+function inj(p){ return p === "no liver injury" ? "ไม่ทำให้ตับบาดเจ็บ" : p; }
+/* pieces with a name or a number in them; each matches a whole piece, so LiverTox prose is never half translated */
+const P = [
+[/^(\d+) draws$/, "เจาะเลือด $1 ครั้ง"],
+[/^(.+ — .+) · (\d+) draws( · (\d+) gaps? collapsed)?$/, function(m){ return m[1] + " · เจาะเลือด " + m[2] + " ครั้ง" + (m[4] ? " · ย่อ " + m[4] + " ช่วง" : ""); }],
+[/^(\d+) exposures?( · (\d+) gaps? collapsed)?$/, function(m){ return "ยา " + m[1] + " รายการ" + (m[3] ? " · ย่อ " + m[3] + " ช่วง" : ""); }],
+[/^R (\S+) on (.+)$/, "R $1 วันที่ $2"],
+[/^(\S+)× upper limit of normal$/, "$1× ของค่าปกติสูงสุด"],
+[/^first met (.+)$/, "เข้าเกณฑ์ครั้งแรก $1"],
+[/^Hy’s Law criteria met on (.+)$/, "เข้าเกณฑ์ Hy’s Law เมื่อ $1"],
+[/^Peak INR (\S+) with bilirubin (\S+) mg\/dL\. Assess for acute liver failure and discuss with a transplant centre\.$/, "INR สูงสุด $1 ร่วมกับ bilirubin $2 mg/dL ประเมินภาวะตับวายเฉียบพลันและปรึกษาศูนย์ปลูกถ่ายตับ"],
+[/^(\d+) d from start, (\d+) d after stopping$/, "$1 วันหลังเริ่มยา, $2 วันหลังหยุดยา"],
+[/^Onset (\d+) d after the drug was stopped$/, "เริ่มเกิดหลังหยุดยา $1 วัน"],
+[/^Short latency \((\d+) d\) — typical only on re-exposure$/, "ระยะแฝงสั้น ($1 วัน) มักพบเฉพาะเมื่อได้ยาซ้ำ"],
+[/^Latency (\d+) d, within the 5–90 day window$/, "ระยะแฝง $1 วัน อยู่ในช่วง 5–90 วัน"],
+[/^Latency (\d+) d, beyond the usual window$/, "ระยะแฝง $1 วัน นานกว่าช่วงที่พบบ่อย"],
+[/^Latency (\d+) d$/, "ระยะแฝง $1 วัน"],
+[/^No (ALT|ALP) recorded after onset$/, "ไม่มีผล $1 หลังเริ่มเกิด"],
+[/^No (ALT|ALP) recorded after the peak$/, "ไม่มีผล $1 หลังค่าสูงสุด"],
+[/^(ALT|ALP) fell (\d+)% by day (\d+) after stopping$/, "$1 ลดลง $2% ภายในวันที่ $3 หลังหยุดยา"],
+[/^(ALT|ALP) fell (\d+)% over (-?\d+) d after stopping$/, "$1 ลดลง $2% ใน $3 วันหลังหยุดยา"],
+[/^(\d+) d$/, "$1 วัน"],
+[/^(.+) — show or hide LiverTox summary$/, "$1 — แสดงหรือซ่อนสรุปจาก LiverTox"],
+[/^Search LiverTox for (.+) ↗$/, "ค้น $1 ใน LiverTox ↗"],
+[/^Pattern note: (.+)$/, "หมายเหตุรูปแบบ: $1"],
+[/^(.+): see in case timeline$/, "$1: ดูในไทม์ไลน์ผู้ป่วย"],
+[/^(.+): add to case timeline$/, "$1: เพิ่มในไทม์ไลน์ผู้ป่วย"],
+[/^Remove (.+)$/, "นำ $1 ออก"],
+[/^(\d+) drugs?, strongest likelihood first\. Tap a row for details\.$/, "$1 ตัว เรียงจากโอกาสก่อโรคสูงสุด แตะแถวเพื่อดูรายละเอียด"],
+[/^Show all (\d+) drugs$/, "แสดงทั้ง $1 ตัว"],
+[/^Also in the case, not in LiverTox database: (.+)\.$/, "อยู่ในเคสด้วย แต่ไม่มีในฐานข้อมูล LiverTox: $1"],
+[/^drugs here\. That does not mean it is safe\.$/, "ตัวในแอป ไม่ได้หมายความว่าปลอดภัย"],
+[/^“(.+)” is not among the (\d+) drugs here\. That does not mean it is safe\.$/, "ไม่พบ “$1” ในรายการยา $2 ตัว ไม่ได้หมายความว่าปลอดภัย"],
+[/^Also: (.+)\.$/, "ชื่ออื่น: $1"],
+[/^(.+) is already in the case\.$/, "$1 อยู่ในเคสแล้ว"],
+[/^The stop date falls before the start date: (.+)$/, "วันหยุดยาอยู่ก่อนวันเริ่ม: $1"],
+[/^(\d+) drugs? added( · (\d+) (still needs a start date|still need a start date))?$/, function(m){ return "เพิ่มยาแล้ว " + m[1] + " ตัว" + (m[3] ? " · อีก " + m[3] + " ตัวยังไม่ใส่วันเริ่ม" : ""); }],
+[/^Type more of the name\. It could be: (.+)$/, "พิมพ์ชื่อให้ยาวขึ้น อาจหมายถึง: $1"],
+[/^Which one\? (.+)$/, "หมายถึงตัวไหน $1"],
+[/^(.+) added · not in LiverTox database$/, "เพิ่ม $1 แล้ว · ไม่มีในฐานข้อมูล LiverTox"],
+[/^(.+) added · LiverTox category (\S+)$/, "เพิ่ม $1 แล้ว · ระดับ LiverTox $2"],
+[/^(.+) added to the lookup\.$/, "เพิ่ม $1 ในการค้นหาแล้ว"],
+[/^(.+) selected — add its start date\.$/, "เลือก $1 แล้ว ใส่วันเริ่มยา"],
+[/^Loaded: (.+)$/, function(m){ return "โหลดแล้ว: " + word(m[1]); }],
+[/^— (.+) · Not in LiverTox database\.$/, "— $1 · ไม่มีในฐานข้อมูล LiverTox"],
+[/^— (.+?) · LiverTox category (\S+?)( · pattern N\/A\.| · typically (.+)\.| · (.+)\.)?$/, function(m){
+  return "— " + m[1] + " · ระดับ LiverTox " + m[2] + (!m[3] ? "" : m[4] ? " · มักเป็น " + inj(m[4]) : m[5] ? " · " + m[5].replace("single report", "รายงานรายเดียว").replace("a few reports", "รายงานไม่กี่ราย").replace("mention only", "กล่าวถึงเท่านั้น") : " · รูปแบบ N/A"); }],
+[/^(.+) · category (\S+)$/, "$1 · ระดับ $2"],
+[/^All (\d+) agents? in this case link to their LiverTox page\.( Across.*)?$/, function(m){ return "ยาทั้ง " + m[1] + " ตัวในเคสนี้มีลิงก์ไปหน้า LiverTox" + cover(m[2]); }],
+[/^(\d+) of (\d+) agents? in this case (has|have) no LiverTox page link and resolves? through LiverTox search instead\.( Across.*)?$/, function(m){ return "ยา " + m[1] + " จาก " + m[2] + " ตัวในเคสนี้ไม่มีลิงก์หน้า LiverTox ใช้การค้นหาของ LiverTox แทน" + cover(m[4]); }],
+[/^No agents recorded yet\.( Across.*)?$/, function(m){ return "ยังไม่มียาที่บันทึก" + cover(m[1]); }],
+[/^Across the whole reference set, (\d+) of (\d+) agents link to a LiverTox drug or drug-class page; the rest are marked$/, "ในชุดข้อมูลทั้งหมด มียา $1 จาก $2 ตัวที่ลิงก์ไปหน้ายาหรือกลุ่มยาของ LiverTox ที่เหลือระบุว่า"],
+[/^\. Likelihood categories are from the LiverTox master list \(updated January 30, 2026\)\. Injury patterns come from the Hepatotoxicity text of LiverTox drug or drug-class chapters, read December 30, 2026; N\/A where none was taken\. Open the chapter for the authoritative entry\.$/, "ระดับโอกาสก่อโรคมาจาก LiverTox master list (ปรับปรุง 30 มกราคม 2026) รูปแบบการบาดเจ็บมาจากหัวข้อ Hepatotoxicity ของบทยาหรือกลุ่มยา อ่านเมื่อ 30 ธันวาคม 2026 ระบุ N/A เมื่อไม่มีข้อมูล เปิดบทเพื่อดูฉบับเต็ม"],
+[/^(\d+) of (\d+) agents shown$/, "แสดง $1 จาก $2 รายการ"],
+[/^(\d+) agents indexed →$/, "ดัชนียา $1 รายการ →"],
+[/^All · (\d+)$/, "ทั้งหมด · $1"],
+[/^(.+) · typically (.+)$/, "$1 · มักเป็น $2"],
+[/^(.+) · no injury pattern reported$/, "$1 · ไม่มีรายงานการบาดเจ็บของตับ"],
+[/^(.+) · pattern not characterised$/, "$1 · ยังไม่ระบุรูปแบบ"],
+[/^(Saved as|Downloaded) (.+)\.$/, "บันทึกแล้ว: $2"],
+[/^The viewer refused the save \((.+)\)\. Try another format, or open the saved HTML file directly\.$/, "หน้าจอนี้ไม่อนุญาตให้บันทึก ($1) ลองรูปแบบอื่น หรือเปิดไฟล์ HTML ที่บันทึกไว้"]
+];
+function cover(rest){
+  if(!rest) return "";
+  return " " + tr(rest.trim());
+}
+function tr(core){
+  const exact = MAP.get(core);
+  if(exact !== undefined) return exact;
+  const c = cat(core);
+  if(c !== null) return c;
+  for(let i = 0; i < P.length; i++){
+    const m = core.match(P[i][0]);
+    if(m) return typeof P[i][1] === "function" ? P[i][1](m) : core.replace(P[i][0], P[i][1]);
+  }
+  return null;
+}
+function thai(s){
+  /* spaces and the dots between joined pieces stay where they are */
+  const m = s.match(/^([\s·]*)([\s\S]*?)([\s·]*)$/);
+  if(!m[2]) return s;
+  const out = tr(norm(m[2]));
+  return out === null ? s : m[1] + out + m[3];
+}
+
+/* The chart, the report pages, what is typed, and the shared feedback button (which has its own Thai) are left alone */
+const SKIP = "script,style,textarea,#tl,#exPages,#exportPrint,.bd-pair,#bd-box,.thbtn,.zth";
+const ATTRS = ["placeholder","title","aria-label"];
+let lang = "en";
+try { lang = localStorage.getItem(KEY) === "th" ? "th" : "en"; } catch(e){}
+/* each changed piece remembers its English, so switching back puts it exactly as it was */
+const seen = new WeakMap();
+function swap(node, name){
+  const now = name ? node.getAttribute(name) : node.nodeValue;
+  if(now === null) return;
+  let all = seen.get(node);
+  if(!all) seen.set(node, all = {});
+  const k = name || "#", old = all[k];
+  const en = old && now === old.th ? old.en : now;
+  const th = thai(en);
+  if(th === en){ delete all[k]; return; }
+  all[k] = { en:en, th:th };
+  const want = lang === "th" ? th : en;
+  if(want !== now){ if(name) node.setAttribute(name, want); else node.nodeValue = want; }
+}
+function visit(n){
+  if(n.nodeType === 3){ if(n.parentElement && !n.parentElement.closest(SKIP)) swap(n); return; }
+  if(n.nodeType !== 1 || n.closest(SKIP)) return;
+  ATTRS.forEach(function(a){ swap(n, a); });
+  for(let c = n.firstChild; c; c = c.nextSibling) visit(c);
+}
+const watch = { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS };
+let observer = null;
+function listen(){
+  observer = new MutationObserver(function(list){
+    observer.disconnect();
+    list.forEach(function(m){
+      if(m.type === "childList") m.addedNodes.forEach(visit);
+      else if(m.type === "characterData") visit(m.target);
+      else if(!m.target.closest(SKIP)) swap(m.target, m.attributeName);
+    });
+    observer.observe(document.body, watch);
+  });
+  observer.observe(document.body, watch);
+}
+function start(){
+  const side = document.querySelector(".mast-side");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "thbtn";
+  (side.querySelector(".zth") || side.firstElementChild).insertAdjacentElement("afterend", btn);
+  function paint(){
+    document.documentElement.lang = lang;
+    btn.textContent = lang === "th" ? "EN" : "ไทย";
+    btn.title = lang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย";
+    btn.setAttribute("aria-label", btn.title);
+    observer.disconnect();
+    visit(document.body);
+    observer.observe(document.body, watch);
+  }
+  btn.addEventListener("click", function(){
+    lang = lang === "th" ? "en" : "th";
+    try { localStorage.setItem(KEY, lang); } catch(e){}
+    paint();
+  });
+  listen();
+  paint();
+}
+/* after the app's own start-up, so that its panel colours and folding names are still read from the English */
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<!-- </dili-thai> -->
+
