@@ -864,8 +864,7 @@ table.lk.big,.big tbody,.big tr,.big td{display:block}
 .bar5.E i.on{background:var(--good)}
 .big .lkpat{font-size:17px;font-weight:700;grid-column:1/-1}
 .lkpat .eyebrow{display:block;margin:0}
-.viewsw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
-.viewsw button{border-color:transparent;padding:6px 4px;line-height:1.25}
+.viewsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .viewsw button,.lkmode button{min-height:44px;font-weight:700}
 .viewsw button.on,.lkmode button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .wrap.v-look > section.panel:not(#lookup),.wrap.v-look > .cols{display:none}
@@ -969,16 +968,19 @@ th{font-size:11.5px;font-weight:600}
     </div>
   </header>
 
-  <div class="viewsw no-print" role="group" aria-label="What do you have?">
-    <button type="button" data-view="lookup" data-mode="drugs">I have a drug</button>
-    <button type="button" data-view="lookup" data-mode="find">I have abnormal LFTs</button>
-    <button type="button" data-view="case">I have a case</button>
+  <div class="viewsw no-print" role="group" aria-label="View">
+    <button type="button" data-view="lookup">Quick lookup</button>
+    <button type="button" data-view="case">Case timeline</button>
   </div>
   <div id="foldbar" class="no-print"></div>
 
   <!-- QUICK LOOKUP -->
   <section class="panel no-print" id="lookup" aria-label="Quick lookup">
     <div class="panel-bd">
+      <div class="lkmode" role="group" aria-label="Lookup direction">
+        <button type="button" data-lkmode="drugs">Check drugs</button>
+        <button type="button" data-lkmode="find">Find by liver injury</button>
+      </div>
       <div id="lkDrugs">
         <label for="lkInput">Add one or more drugs</label>
         <input id="lkInput" type="search" placeholder="Generic or brand name" autocomplete="off">
@@ -3691,14 +3693,6 @@ function lkRenderQuick(){
     return g[1].length ? '<p>' + g[0] + '</p><div>' + g[1].map(function(k){ return '<button type="button" data-lkadd="' + k + '">' + esc(DB[k].g) + '</button>'; }).join("") + '</div>' : '';
   }).join("");
 }
-function lkTabs(){
-  const look = document.querySelector(".wrap").classList.contains("v-look");
-  document.querySelectorAll("[data-view]").forEach(function(b){
-    const m = b.getAttribute("data-mode");
-    const on = (b.getAttribute("data-view") === "lookup") === look && (!m || m === LK.mode);
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-  });
-}
 function lkRow(k){
   const e = DB[k], open = LK.open.has(k), inCase = LINKED.has(k);
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
@@ -3722,7 +3716,10 @@ function lkChips(id, opts, on){
 }
 function renderLookup(){
   const find = LK.mode === "find";
-  lkTabs();
+  document.querySelectorAll("[data-lkmode]").forEach(function(b){
+    const on = b.getAttribute("data-lkmode") === LK.mode;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
   document.getElementById("lkDrugs").hidden = find;
   document.getElementById("lkFind").hidden = !find;
   lkRenderSug();
@@ -3757,7 +3754,10 @@ function foldEntry(closed){
 }
 function setView(v){
   document.querySelector(".wrap").classList.toggle("v-look", v === "lookup");
-  lkTabs();
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    const on = b.getAttribute("data-view") === v;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
   syncViews();
   if(v === "case"){ renderPending(); renderChart(); foldEntry(S.labs.length > 0 && !PENDING.length); }
   else renderLookup();
@@ -3766,9 +3766,7 @@ function initLookup(){
   const box = document.getElementById("lookup"), input = document.getElementById("lkInput");
   document.querySelector(".viewsw").addEventListener("click", function(ev){
     const b = ev.target.closest("[data-view]");
-    if(!b) return;
-    if(b.getAttribute("data-mode")) LK.mode = b.getAttribute("data-mode");
-    setView(b.getAttribute("data-view"));
+    if(b) setView(b.getAttribute("data-view"));
   });
   input.addEventListener("input", lkRenderSug);
   input.addEventListener("keydown", function(ev){
@@ -3785,7 +3783,8 @@ function initLookup(){
     const t = ev.target.closest("button,a,tr.agrow");
     if(!t) return;
     const at = function(n){ return t.getAttribute(n); };
-    if(at("data-lkall")){ LK.all = true; renderLookup(); }
+    if(at("data-lkmode")){ LK.mode = at("data-lkmode"); renderLookup(); }
+    else if(at("data-lkall")){ LK.all = true; renderLookup(); }
     else if(at("data-lkadd")) lkPick(at("data-lkadd"));
     else if(at("data-lkdrop")){
       const k = at("data-lkdrop");
@@ -3983,8 +3982,7 @@ const changelogData=[
    "The app is now called DILI Checker. Saved cases and links still work.",
    "New look: a tinted header with a drug icon. The LiverTox link and drug count are at the bottom.",
    "Start with one tap: recent and common drugs are buttons on the first screen.",
-   "Results lead with the riskiest drug, with a large A to E rating, a five-step bar and the usual pattern.",
-   "The two rows of tabs are now one: “I have a drug”, “I have abnormal LFTs” and “I have a case”."
+   "Results lead with the riskiest drug, with a large A to E rating, a five-step bar and the usual pattern."
   ],
   "bugs": [
    "The header no longer shifts sideways when switching between Quick lookup and Case timeline."
