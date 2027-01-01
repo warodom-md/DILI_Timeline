@@ -1,6 +1,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="medlib" content="updated=2026-12-30; checked=2026-10">
-<title>LiverTox DILI Timeline</title>
+<title>LiverTox DILI Checker</title>
 <!-- <bedside-library> -->
 <script id="bedside-library" data-path="gi/dili-timeline">
 // Opens the app inside MED Library, with the library's top bar, when someone opens the app's own address.
@@ -235,7 +235,7 @@
 </script>
 <!-- </bedside-motion> -->
 <!-- <bedside-support> -->
-<script id="bedside-support" data-only="feedback" data-at="[data-donate-btn]" data-like="[data-donate-btn]" data-text="always" data-app="DILI Timeline">
+<script id="bedside-support" data-only="feedback" data-at="[data-donate-btn]" data-like="[data-donate-btn]" data-text="always" data-app="DILI Checker">
 // Two buttons in the header of an app: Feedback opens the MED Library feedback form in a new tab, and Donate (a heart)
 // opens the PromptPay QR code (the picture in assets/support-qr.jpg).
 // Each app carries its own copy (put in by support-install.js), so it still works offline as one file.
@@ -914,7 +914,7 @@ th{font-size:11.5px;font-weight:600}
 
   <header class="masthead">
     <div>
-      <h1>LiverTox DILI Timeline</h1>
+      <h1>LiverTox DILI Checker</h1>
     </div>
     <div class="mast-side no-print">
       <div class="themeswitch" role="group" aria-label="Colour theme">
@@ -2991,7 +2991,7 @@ function ePageHead(title, sub){
 function ePageFoot(n){
   const M = A4M;
   let m = eLine(M, A4H - M - 16, A4W - M, A4H - M - 16, C.rule);
-  m += eTxt(M, A4H - M - 4, "Generated from the LiverTox DILI Timeline · not a substitute for formal causality assessment",
+  m += eTxt(M, A4H - M - 4, "Generated from the LiverTox DILI Checker · not a substitute for formal causality assessment",
             { size:7.5, font:F_MONO, fill:C.ink3 });
   m += eTxt(A4W - M, A4H - M - 4, "Page " + n + " of 2", { anchor:"end", size:7.5, font:F_MONO, fill:C.ink3 });
   return m;
@@ -3904,6 +3904,14 @@ initLookup();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {
+  "version": "v1.8.2",
+  "date": "January 1, 2027",
+  "features": [
+   "The app is now called DILI Checker. Saved cases and links still work."
+  ],
+  "bugs": []
+ },
  {
   "version": "v1.8.1",
   "date": "December 31, 2026",

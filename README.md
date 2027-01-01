@@ -1,4 +1,4 @@
-# LiverTox DILI Timeline
+# LiverTox DILI Checker
 ### Drug-induced liver injury: exposure windows against liver chemistry, read against NIDDK LiverTox
 
 A bedside and teaching tool for working up suspected drug-induced liver injury (DILI), by
