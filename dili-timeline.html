@@ -458,7 +458,7 @@
 <style id="zfold-style">
 /* a folded block keeps the page width; shrinking to its content pushed it off the screen */
 section.panel[data-zf="closed"]{align-self:stretch!important}
-.wrap.v-look .zf-all{visibility:hidden}   /* keeps its place, so the header is the same in both tabs */
+.wrap.v-look .zf-all{display:none}
 .pend{border:1px solid var(--rule);border-radius:10px;margin:8px 0 0;padding:4px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
 .pend legend{font-weight:700;font-size:13.5px;padding:0 4px}
 .pend label,.pend input{min-width:0;width:100%}
@@ -837,7 +837,35 @@ a.ref:hover .ref-n,a.ref:hover .ref-id{color:var(--accent)}
 }
 
 /* ---------- quick lookup ---------- */
-.viewsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.masthead{margin-top:12px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#4f46e5,#6d5ae6);align-items:center}
+.masthead h1{display:flex;align-items:center;gap:10px;color:#fff}
+.appic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);flex:0 0 auto}
+.appic svg{width:24px;height:24px}
+#foldbar{display:flex;justify-content:flex-end;margin-bottom:-12px}
+.wrap.v-look #foldbar{display:none}
+:root[data-theme="dark"] .masthead{background:linear-gradient(135deg,#312e81,#3f37a8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .masthead{background:linear-gradient(135deg,#312e81,#3f37a8)}}
+.srcfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lkquick p{margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.lkquick div{display:flex;flex-wrap:wrap;gap:8px}
+#lookup .lkquick button{min-height:44px;border:0;border-radius:999px;padding:0 14px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:14px}
+table.lk.big,.big tbody,.big tr,.big td{display:block}
+.big thead{display:none}
+.big td{border:0}
+.big tr.agrow{display:grid;grid-template-columns:1fr;gap:4px 14px;border-top:1px solid var(--rule)}
+.big .lkname{width:auto;font-size:19px;grid-column:1/-1}
+.big .lkword{display:block;font-size:14px;font-weight:700}
+.big .cat{font-size:22px;min-width:44px;height:44px;border-radius:12px;border-width:2px}
+.big .lkrate{gap:12px}
+.bar5{display:flex;gap:3px;margin-top:5px}
+.bar5 i{width:18px;height:6px;border-radius:3px;background:var(--rule-2)}
+.bar5.A i.on,.bar5.B i.on{background:var(--critical)}
+.bar5.C i.on,.bar5.D i.on{background:var(--serious)}
+.bar5.E i.on{background:var(--good)}
+.big .lkpat{font-size:17px;font-weight:700;grid-column:1/-1}
+.lkpat .eyebrow{display:block;margin:0}
+.viewsw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+.viewsw button{border-color:transparent;padding:6px 4px;line-height:1.25}
 .viewsw button,.lkmode button{min-height:44px;font-weight:700}
 .viewsw button.on,.lkmode button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .wrap.v-look > section.panel:not(#lookup),.wrap.v-look > .cols{display:none}
@@ -929,7 +957,7 @@ th{font-size:11.5px;font-weight:600}
 
   <header class="masthead">
     <div>
-      <h1>LiverTox DILI Checker</h1>
+      <h1><span class="appic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 8 8.5)"><rect x="4.5" y="1.5" width="7" height="14" rx="3.5"/><path d="M4.5 8.5h7"/></g><circle cx="16.5" cy="16.5" r="5"/><path d="m13 13 7 7"/></svg></span><span>LiverTox DILI Checker</span></h1>
     </div>
     <div class="mast-side no-print">
       <div class="themeswitch" role="group" aria-label="Colour theme">
@@ -937,29 +965,26 @@ th{font-size:11.5px;font-weight:600}
         <button type="button" data-theme-set="light">Light</button>
         <button type="button" data-theme-set="dark">Dark</button>
       </div>
-      <a class="srcbadge" href="https://www.ncbi.nlm.nih.gov/books/NBK547852/" target="_blank" rel="noopener">LiverTox &middot; NBK547852 &#8599;</a>
-      <button type="button" class="srcbadge" id="dbCount" aria-haspopup="dialog">&mdash;</button>
       <button type="button" class="srcbadge don" id="donBtn" data-donate-btn aria-haspopup="dialog" title="Support this guide" aria-label="Support this guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Donate</span></button>
     </div>
   </header>
 
-  <div class="viewsw no-print" role="group" aria-label="View">
-    <button type="button" data-view="lookup">Quick lookup</button>
-    <button type="button" data-view="case">Case timeline</button>
+  <div class="viewsw no-print" role="group" aria-label="What do you have?">
+    <button type="button" data-view="lookup" data-mode="drugs">I have a drug</button>
+    <button type="button" data-view="lookup" data-mode="find">I have abnormal LFTs</button>
+    <button type="button" data-view="case">I have a case</button>
   </div>
+  <div id="foldbar" class="no-print"></div>
 
   <!-- QUICK LOOKUP -->
   <section class="panel no-print" id="lookup" aria-label="Quick lookup">
     <div class="panel-bd">
-      <div class="lkmode" role="group" aria-label="Lookup direction">
-        <button type="button" data-lkmode="drugs">Check drugs</button>
-        <button type="button" data-lkmode="find">Find by liver injury</button>
-      </div>
       <div id="lkDrugs">
         <label for="lkInput">Add one or more drugs</label>
         <input id="lkInput" type="search" placeholder="Generic or brand name" autocomplete="off">
         <div class="lksug" id="lkSug"></div>
         <div class="lkpicked" id="lkPicked"></div>
+        <div class="lkquick" id="lkQuick"></div>
       </div>
       <div id="lkFind">
         <p class="eyebrow">Usual injury pattern</p>
@@ -1131,6 +1156,11 @@ th{font-size:11.5px;font-weight:600}
       <button type="button" class="primary" id="printBtn">Export A4 report</button>
     </div>
   </section>
+
+  <div class="srcfoot no-print">
+    <a class="srcbadge" href="https://www.ncbi.nlm.nih.gov/books/NBK547852/" target="_blank" rel="noopener">LiverTox &middot; NBK547852 &#8599;</a>
+    <button type="button" class="srcbadge" id="dbCount" aria-haspopup="dialog">&mdash;</button>
+  </div>
 </div>
 <!-- A4 EXPORT -->
 <div class="modal no-print" id="exModal" hidden>
@@ -3616,6 +3646,7 @@ function lkSuggest(q){
 function lkRenderSug(){
   const q = document.getElementById("lkInput").value.trim().toLowerCase();
   const keys = lkSuggest(q);
+  lkRenderQuick();
   document.getElementById("lkSug").innerHTML = keys.length ? keys.map(function(k){
     const e = DB[k];
     return '<button type="button" data-lkadd="' + k + '"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span>' +
@@ -3633,16 +3664,47 @@ function lkPick(k){
   const q = input.value.trim().toLowerCase();
   if(COMBOS[q]) COMBOS[q].forEach(function(x){ lkAdd(x, "in " + q.charAt(0).toUpperCase() + q.slice(1)); });
   else lkAdd(k);
+  lkRemember(COMBOS[q] || [k]);
   input.value = "";
   LK.mode = "drugs";
   renderLookup();
+}
+/* A to E as five steps. No bar for E* or N/A: LiverTox gives no step for them */
+function lkBar(c){
+  const g = catGroup(c), n = "EDCBA".indexOf(g) + 1;
+  if(g.length !== 1 || !n) return '';
+  return '<span class="bar5 ' + g + '" aria-hidden="true">' + [1,2,3,4,5].map(function(i){ return '<i' + (i <= n ? ' class="on"' : '') + '></i>'; }).join('') + '</span>';
+}
+/* One-tap drugs on the empty screen: the last ones looked up, then common ones */
+const RECENT = "dili-recent";
+const COMMON = ["acetaminophen","amoxicillin-clavulanate","isoniazid","rifampin","ceftriaxone","atorvastatin","phenytoin","methotrexate"];
+function lkRecent(){ try { return JSON.parse(localStorage.getItem(RECENT) || "[]").filter(function(k){ return DB[k]; }); } catch(e){ return []; } }
+function lkRemember(keys){
+  try { localStorage.setItem(RECENT, JSON.stringify(keys.concat(lkRecent().filter(function(k){ return keys.indexOf(k) < 0; })).slice(0, 6))); } catch(e){}
+}
+function lkRenderQuick(){
+  const box = document.getElementById("lkQuick");
+  box.hidden = LK.picked.length > 0 || document.getElementById("lkInput").value.trim() !== "";
+  if(box.hidden) return;
+  const recent = lkRecent();
+  box.innerHTML = [["Recent", recent], ["Common on the ward", COMMON.filter(function(k){ return DB[k] && recent.indexOf(k) < 0; })]].map(function(g){
+    return g[1].length ? '<p>' + g[0] + '</p><div>' + g[1].map(function(k){ return '<button type="button" data-lkadd="' + k + '">' + esc(DB[k].g) + '</button>'; }).join("") + '</div>' : '';
+  }).join("");
+}
+function lkTabs(){
+  const look = document.querySelector(".wrap").classList.contains("v-look");
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    const m = b.getAttribute("data-mode");
+    const on = (b.getAttribute("data-view") === "lookup") === look && (!m || m === LK.mode);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
 }
 function lkRow(k){
   const e = DB[k], open = LK.open.has(k), inCase = LINKED.has(k);
   return '<tr class="agrow' + (open ? " open" : "") + '" data-lkrow="' + k + '" tabindex="0" aria-expanded="' + open + '">' +
     '<td class="lkname">' + esc(e.g) + (LK.mode === "drugs" && LK.typed[k] ? '<small>' + esc(LK.typed[k]) + '</small>' : '') + '</td>' +
-    '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span class="lkword">' + CAT_SHORT[e.cat] + '</span></span></td>' +
-    '<td>' + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
+    '<td><span class="lkrate"><span class="cat ' + catCls(e.cat) + '">' + e.cat + '</span><span><span class="lkword">' + CAT_SHORT[e.cat] + '</span>' + (LK.mode === "drugs" ? lkBar(e.cat) : '') + '</span></span></td>' +
+    '<td class="lkpat">' + (LK.mode === "drugs" ? '<span class="eyebrow">Usual pattern</span>' : '') + (injOther(e) || lkPatName(e.pat)) + (patBasis(e) ? '<small class="patbasis">' + patBasis(e) + '</small>' : '') + '</td></tr>' +
     '<tr class="lkact"><td colspan="3"><div><button type="button"' + (inCase ? ' data-lkshow="' : ' class="primary" data-lkcase="') + k + '" aria-label="' + esc(e.g) + (inCase ? ': see in case timeline">In case &#10003; See timeline' : ': add to case timeline">+ Add to case timeline') + '</button>' +
       (LK.mode === "drugs" ? '<button type="button" class="ghost" data-lkdrop="' + k + '" aria-label="Remove ' + esc(e.g) + '">&times; Remove</button>' : '') + '</div></td></tr>' +
     '<tr class="agdetail"' + (open ? "" : " hidden") + '><td colspan="3">' +
@@ -3660,10 +3722,7 @@ function lkChips(id, opts, on){
 }
 function renderLookup(){
   const find = LK.mode === "find";
-  document.querySelectorAll("[data-lkmode]").forEach(function(b){
-    const on = b.getAttribute("data-lkmode") === LK.mode;
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-  });
+  lkTabs();
   document.getElementById("lkDrugs").hidden = find;
   document.getElementById("lkFind").hidden = !find;
   lkRenderSug();
@@ -3677,10 +3736,10 @@ function renderLookup(){
   }) : LK.picked.slice()).sort(lkByRisk);
   document.getElementById("lkOut").innerHTML = keys.length
     ? (find ? '<p class="lkmsg">' + keys.length + ' drug' + (keys.length === 1 ? "" : "s") + ', strongest likelihood first. Tap a row for details.</p>' : '') +
-      '<div class="tablewrap"><table class="lk"><thead><tr><th>Drug</th><th>Likelihood</th><th>Usual pattern</th></tr></thead><tbody>' +
+      '<div class="tablewrap"><table class="lk' + (find ? '' : ' big') + '"><thead><tr><th>Drug</th><th>Likelihood</th><th>Usual pattern</th></tr></thead><tbody>' +
       (find && !LK.all ? keys.slice(0, 100) : keys).map(lkRow).join("") + '</tbody></table></div>' +
       (find && !LK.all && keys.length > 100 ? '<p class="sum"><button type="button" data-lkall="1">Show all ' + keys.length + ' drugs</button></p>' : '')
-    : '<p class="lkmsg">' + (find ? "No drug in this list matches. That does not mean none causes it." : "Add a drug to see its likelihood of causing liver injury and its usual pattern.") + '</p>';
+    : find ? '<p class="lkmsg">No drug in this list matches. That does not mean none causes it.</p>' : '';
   const other = find || isExample() ? [] : S.drugs.filter(function(d){ return !matchAgent(d.name); }).map(function(d){ return d.name; });
   if(other.length) document.getElementById("lkOut").insertAdjacentHTML("beforeend", '<p class="lkmsg">Also in the case, not in LiverTox database: ' + esc(other.join(", ")) + '.</p>');
   fitMore(document.getElementById("lkOut"));
@@ -3698,10 +3757,7 @@ function foldEntry(closed){
 }
 function setView(v){
   document.querySelector(".wrap").classList.toggle("v-look", v === "lookup");
-  document.querySelectorAll("[data-view]").forEach(function(b){
-    const on = b.getAttribute("data-view") === v;
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-  });
+  lkTabs();
   syncViews();
   if(v === "case"){ renderPending(); renderChart(); foldEntry(S.labs.length > 0 && !PENDING.length); }
   else renderLookup();
@@ -3710,7 +3766,9 @@ function initLookup(){
   const box = document.getElementById("lookup"), input = document.getElementById("lkInput");
   document.querySelector(".viewsw").addEventListener("click", function(ev){
     const b = ev.target.closest("[data-view]");
-    if(b) setView(b.getAttribute("data-view"));
+    if(!b) return;
+    if(b.getAttribute("data-mode")) LK.mode = b.getAttribute("data-mode");
+    setView(b.getAttribute("data-view"));
   });
   input.addEventListener("input", lkRenderSug);
   input.addEventListener("keydown", function(ev){
@@ -3727,8 +3785,7 @@ function initLookup(){
     const t = ev.target.closest("button,a,tr.agrow");
     if(!t) return;
     const at = function(n){ return t.getAttribute(n); };
-    if(at("data-lkmode")){ LK.mode = at("data-lkmode"); renderLookup(); }
-    else if(at("data-lkall")){ LK.all = true; renderLookup(); }
+    if(at("data-lkall")){ LK.all = true; renderLookup(); }
     else if(at("data-lkadd")) lkPick(at("data-lkadd"));
     else if(at("data-lkdrop")){
       const k = at("data-lkdrop");
@@ -3923,7 +3980,11 @@ const changelogData=[
   "version": "v1.8.2",
   "date": "January 1, 2027",
   "features": [
-   "The app is now called DILI Checker. Saved cases and links still work."
+   "The app is now called DILI Checker. Saved cases and links still work.",
+   "New look: a tinted header with a drug icon. The LiverTox link and drug count are at the bottom.",
+   "Start with one tap: recent and common drugs are buttons on the first screen.",
+   "Results lead with the riskiest drug, with a large A to E rating, a five-step bar and the usual pattern.",
+   "The two rows of tabs are now one: “I have a drug”, “I have abnormal LFTs” and “I have a case”."
   ],
   "bugs": [
    "The header no longer shifts sideways when switching between Quick lookup and Case timeline."
@@ -4203,7 +4264,7 @@ paint();
   function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
   function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
   function addAll(){
-    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    var host=document.getElementById('foldbar')||document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
     allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
     allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
     var anchor=host.querySelector('.zth,[data-new]');
