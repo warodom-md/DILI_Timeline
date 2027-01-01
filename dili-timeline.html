@@ -458,7 +458,7 @@
 <style id="zfold-style">
 /* a folded block keeps the page width; shrinking to its content pushed it off the screen */
 section.panel[data-zf="closed"]{align-self:stretch!important}
-.wrap.v-look .zf-all{display:none}
+.wrap.v-look .zf-all{visibility:hidden}   /* keeps its place, so the header is the same in both tabs */
 .pend{border:1px solid var(--rule);border-radius:10px;margin:8px 0 0;padding:4px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
 .pend legend{font-weight:700;font-size:13.5px;padding:0 4px}
 .pend label,.pend input{min-width:0;width:100%}
@@ -540,6 +540,7 @@ section.panel[data-zf="closed"]{align-self:stretch!important}
   --shadow:0 1px 2px 0 rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}   /* same width with or without a scrollbar, so the header never shifts */
 body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px 72px;display:flex;flex-direction:column;gap:22px}
 
@@ -921,7 +922,7 @@ h1,.panel-hd h2{letter-spacing:0}
 .eyebrow,label,.ro .k,.chiprow button{font-size:12px;font-weight:600}
 th{font-size:11.5px;font-weight:600}
 .srcbadge{letter-spacing:0;font-weight:600}
-.zf-all{border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);font-weight:700;opacity:1}
+.zf-all{border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);font-weight:700;opacity:1;min-width:102px}
 </style>
 
 <div class="wrap">
@@ -3924,7 +3925,9 @@ const changelogData=[
   "features": [
    "The app is now called DILI Checker. Saved cases and links still work."
   ],
-  "bugs": []
+  "bugs": [
+   "The header no longer shifts sideways when switching between Quick lookup and Case timeline."
+  ]
  },
  {
   "version": "v1.8.1",
