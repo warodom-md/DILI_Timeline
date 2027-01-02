@@ -7,7 +7,7 @@ that runs in the browser, with no installation and no data sent anywhere — the
 own browser's local storage.
 
 It is decision support for healthcare professionals. It does not establish causality and does not replace
-the LiverTox record, your hospital's protocols, clinical judgement or formal RUCAM adjudication.
+the LiverTox record, your hospital's protocols or clinical judgement.
 
 **Open it:** https://sirmarkthemighty-ctrl.github.io/DILI_Timeline/
 
@@ -22,6 +22,9 @@ the LiverTox record, your hospital's protocols, clinical judgement or formal RUC
 - **Per agent:** latency, a CIOMS/RUCAM timing verdict (5–90 days compatible; onset ≤15 days after stopping (≤30 if cholestatic or mixed)
   still counts), dechallenge (≥50% fall in the leading analyte after the drug stopped), and whether the
   patient's injury pattern matches the agent's typical one.
+- **Updated RUCAM score** (Danan and Teschke 2016), drug by drug: time to onset, the fall in liver tests and the
+  other drugs in the case are filled in where the case records them; you answer the rest. A grade shows only when
+  all seven items are answered.
 - **R value computed at onset**, not only on the latest draw, with the hepatocellular / mixed / cholestatic
   zones drawn as its own panel. Hy's Law and coagulopathy-with-jaundice are flagged.
 - **Editable upper limits of normal** — every R value, threshold and Hy's Law check recalculates from your
@@ -48,6 +51,8 @@ Core references used by the calculations:
 
 - LiverTox, NIDDK — https://www.ncbi.nlm.nih.gov/books/NBK547852/
 - Danan G, Benichou C. J Clin Epidemiol. 1993;46(11):1323–30 (CIOMS/RUCAM timing)
+- Danan G, Teschke R. Int J Mol Sci. 2016;17(1):14 (updated RUCAM). Its Table 2 prints the ultrasound line twice
+  where hepatitis B belongs; the app lists hepatitis B, as Tables 3 and 4 do.
 - Aithal GP, et al. Clin Pharmacol Ther. 2011;89(6):806–15 (case definition, R value)
 - Hoofnagle JH, Björnsson ES. N Engl J Med. 2019;381(3):264–73
 - FDA, Drug-Induced Liver Injury: Premarketing Clinical Evaluation, 2009 (Hy's Law)
