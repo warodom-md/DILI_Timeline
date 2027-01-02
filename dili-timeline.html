@@ -754,6 +754,40 @@ tr.agdetail > td{background:var(--surface-2);padding:11px 14px 13px;font-size:13
 .refs li::marker{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .refs a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--rule-2);word-break:break-word}
 .refs a:hover{border-bottom-color:var(--accent)}
+#rucam{display:flex;flex-direction:column;gap:10px}
+.ru-drugs{display:flex;flex-wrap:wrap;gap:8px}
+.ru-drugs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:48px;padding:6px 12px}
+.ru-drugs button span{font-size:12px;color:var(--ink-2)}
+.ru-drugs button.on{border-color:var(--accent);background:var(--accent-soft)}
+.ru-total{display:flex;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--rule-2);border-radius:var(--radius-sm);background:var(--surface-2)}
+.ru-total.crit{border-color:var(--critical);background:var(--critical-bg)}
+.ru-total.ser{border-color:var(--serious);background:var(--serious-bg)}
+.ru-total.good{border-color:var(--good);background:var(--good-bg)}
+.ru-num{font-family:var(--mono);font-weight:700;font-size:44px;line-height:1;min-width:64px;text-align:center}
+.ru-agent{margin:6px 0 2px;font-weight:700;overflow-wrap:anywhere}
+.ru-why{font-size:13px;color:var(--ink-2);margin:0;line-height:1.5}
+.ru-total .ru-why{color:var(--ink)}
+.ru-scale{margin:4px 0 -8px;font-weight:700}
+.ru-sub{font-size:13px;font-weight:700;margin:6px 0 0}
+.ru-item{border:1px solid var(--rule);border-radius:var(--radius-sm)}
+.ru-item.todo{border-color:var(--accent)}
+.ru-item summary{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 12px;cursor:pointer;list-style:none}
+.ru-item summary::-webkit-details-marker{display:none}
+.ru-n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.ru-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.ru-t small{font-size:12.5px;color:var(--ink-2)}
+.ru-t em{font-style:normal;font-size:11px;color:var(--accent)}
+.ru-pts{font-family:var(--mono);font-weight:700;font-size:18px;min-width:30px;text-align:right}
+.ru-item.todo .ru-pts{color:var(--accent)}
+.ru-in{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
+.ru-opts{display:flex;flex-direction:column;gap:6px}
+.ru-opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 12px;width:100%;white-space:normal}
+.ru-opt b{font-family:var(--mono);min-width:24px}
+.ru-opt span{flex:1}
+.ru-opt i{font-style:normal;font-size:11px;color:var(--accent);white-space:nowrap}
+.ru-opt.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ru-chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-size:13.5px;color:var(--ink);cursor:pointer}
+.ru-chk input{width:20px;height:20px;flex:0 0 auto;margin:0}
 .disclaimer{font-size:12.5px;color:var(--ink-3);line-height:1.6;padding:14px 16px;border-top:1px solid var(--rule);background:var(--surface-2)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--ink);color:var(--ground);font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:var(--radius-sm);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1121,6 +1155,18 @@ th{font-size:11.5px;font-weight:600}
     <div class="tablewrap"><table id="agentTable"></table></div>
   </section>
 
+  <!-- RUCAM -->
+  <section class="panel needcase" id="rucamPanel">
+    <div class="panel-hd panel-head">
+      <div>
+        <p class="eyebrow">Causality</p>
+        <h2>RUCAM score</h2>
+      </div>
+      <div class="note">Updated RUCAM, 2016</div>
+    </div>
+    <div class="panel-bd" id="rucam"></div>
+  </section>
+
   <!-- LABS -->
   <section class="panel needcase">
     <div class="panel-hd panel-head">
@@ -1144,7 +1190,7 @@ th{font-size:11.5px;font-weight:600}
     <div class="panel-bd refs">
       <div id="refList" class="reflist"></div>
     </div>
-    <p class="disclaimer">Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; they are not verbatim text. Open the linked chapter for the authoritative entry, its case series and its own bibliography. This tool supports case documentation and teaching &mdash; it does not establish causality and does not replace clinical judgement or formal RUCAM adjudication.</p>
+    <p class="disclaimer">Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; they are not verbatim text. Open the linked chapter for the authoritative entry, its case series and its own bibliography. This tool supports case documentation and teaching &mdash; it does not establish causality and does not replace clinical judgement. A RUCAM score is an aid to that judgement and is only as complete as the answers entered.</p>
   </section>
 
   <!-- EXPORT -->
@@ -2546,6 +2592,289 @@ function renderAgentTable(){
 }
 
 /* ============================================================
+   Updated RUCAM (Danan & Teschke, Int J Mol Sci 2016;17:14), Tables 2 and 3.
+   The case pre-answers what it records (items 1, 2 and parts of 4 and 7); the doctor answers the rest and
+   can change any pre-answer. Nothing is graded until all seven items have an answer.
+   Table 2 of the paper prints the ultrasound line twice where HBV belongs; HBV follows Tables 3 and 4.
+   ============================================================ */
+const RU_CAUSES = [
+  ["hav","HAV: anti-HAV IgM"], ["hbv","HBV: HBsAg, anti-HBc IgM, HBV DNA"], ["hcv","HCV: anti-HCV, HCV RNA"],
+  ["hev","HEV: anti-HEV IgM and IgG, HEV RNA"], ["us","Biliary obstruction: ultrasound with Doppler, CT or MRC"],
+  ["alcd","Alcoholism (AST/ALT ≥ 2)"], ["bp","Recent acute hypotension, especially with heart disease"],
+  ["und","Underlying disease: sepsis, metastatic cancer, autoimmune hepatitis, chronic hepatitis B or C, PBC, PSC, genetic liver disease"],
+  ["cmv","CMV: PCR, IgM and IgG titre change"], ["ebv","EBV: PCR, IgM and IgG titre change"],
+  ["hsv","HSV: PCR, IgM and IgG titre change"], ["vzv","VZV: PCR, IgM and IgG titre change"]
+];
+const RU_GROUP1 = 7;   /* the first seven causes are group I */
+const RU_TITLE = ["Time to onset", "Course after stopping", "Risk factors", "Other drugs and herbs",
+                  "Other causes", "Known hepatotoxicity of this drug", "Re-exposure"];
+const RU_GRADE = [
+  { min:9,   t:"Highly probable", s:"crit" }, { min:6, t:"Probable", s:"crit" }, { min:3, t:"Possible", s:"ser" },
+  { min:1,   t:"Unlikely", s:"mute" },        { min:-99, t:"Excluded", s:"good" }
+];
+let ruSel = null;          /* the drug shown */
+const RU_OPEN = {};        /* items the viewer opened or folded */
+
+function ruAnswers(){
+  if(!S.ru) S.ru = { pt:{ ruled:{} }, dr:{} };
+  return S.ru;
+}
+/* RUCAM's own threshold: ALT ≥5× ULN or ALP ≥2× ULN, at first presentation */
+function ruOnset(){
+  return sortedLabs().find(function(l){
+    return (l.alt !== null && l.alt >= 5 * S.uln.alt) || (l.alp !== null && l.alp >= 2 * S.uln.alp);
+  }) || null;
+}
+function ruCourses(dr){
+  const e = matchAgent(dr.name), k = e ? e.key : dr.name.toLowerCase();
+  return sortedDrugs().filter(function(x){ const f = matchAgent(x.name); return (f ? f.key : x.name.toLowerCase()) === k; });
+}
+/* item 1 from the dates: w suggestive, o compatible, s after stopping, x does not fit */
+function ruTiming(dr, on, hep){
+  const start = pd(dr.start), day = pd(on.date), stop = dr.stop ? pd(dr.stop) : null;
+  if(day < start) return "x";
+  if(stop && day > stop) return dayDiff(stop, day) <= (hep ? 15 : 30) ? "s" : "x";
+  const lat = dayDiff(start, day);
+  return lat >= 5 && lat <= 90 ? "w" : "o";
+}
+/* item 2 from the draws after the stop date; null when the case cannot decide */
+function ruCourse(dr, on, hep){
+  const k = hep ? "alt" : "alp", n = S.uln[k], kn = k.toUpperCase(), p = hep ? "h" : "c";
+  if(!dr.stop) return { v:p + "0", why:"No stop date: the drug is taken as continued" };
+  const stop = pd(dr.stop), rows = sortedLabs().filter(function(l){ return l[k] !== null && pd(l.date) >= pd(on.date); });
+  let peak = null;
+  rows.forEach(function(l){ if(!peak || l[k] > peak[k]) peak = l; });
+  if(!peak || peak[k] <= n) return { v:null, why:"No raised " + kn + " recorded from onset" };
+  const after = rows.filter(function(l){ return pd(l.date) > pd(peak.date) && pd(l.date) >= stop; });
+  if(!after.length) return { v:p + "0", why:"No " + kn + " recorded after stopping and after the peak" };
+  /* percentage of the distance between the peak and the upper limit of normal */
+  const fall = function(l){ return (peak[k] - l[k]) / (peak[k] - n) * 100; };
+  const days = function(l){ return dayDiff(stop, pd(l.date)); };
+  const half = after.find(function(l){ return fall(l) >= 50; });
+  if(half && after.some(function(l){ return pd(l.date) > pd(half.date) && fall(l) < 50; }))
+    return { v:null, why:kn + " fell by half and then rose again: choose the answer" };
+  const seen = half || after[after.length - 1];
+  const why = kn + " " + (fall(seen) < 0 ? "rose above the peak" : "fell " + Math.round(fall(seen)) + "%") + " by day " + days(seen) + " after stopping";
+  if(hep){
+    if(after.some(function(l){ return days(l) > 30 && fall(l) < 50 && (!half || pd(l.date) < pd(half.date)); })) return { v:"h-2", why:why };
+    if(!half) return { v:"h0", why:why };
+    return { v: days(half) <= 8 ? "h3" : days(half) <= 30 ? "h2" : "h0", why:why };
+  }
+  const in180 = after.filter(function(l){ return days(l) <= 180; });
+  if(!in180.length) return { v:"c0", why:"No " + kn + " within 180 days of stopping" };
+  if(in180.some(function(l){ return fall(l) >= 50; })) return { v:"c2", why:why };
+  return { v: fall(in180[in180.length - 1]) > 0 ? "c1" : "c0", why:why };
+}
+/* item 4 from the other drugs in the case */
+function ruOthers(dr, on, hep){
+  const mine = ruCourses(dr), others = sortedDrugs().filter(function(x){ return mine.indexOf(x) < 0; });
+  if(!others.length) return { v:"none", why:"No other drug in the case" };
+  let worst = { v:"bad", why:"No other drug in the case fits the timing" }, rank = 0;
+  others.forEach(function(x){
+    if(ruTiming(x, on, hep) === "x") return;
+    const e = matchAgent(x.name), known = !!e && /^[A-D]/.test(e.cat), r = known ? 2 : 1;
+    if(r > rank){ rank = r; worst = { v: known ? "tox" : "fit", why: (e ? e.g : x.name) + (known ? " fits the timing and is LiverTox category " + e.cat : " fits the timing") }; }
+  });
+  return worst;
+}
+/* The seven items for one drug: options, the case's pre-answer, the doctor's answer */
+function ruItems(dr, on, hep){
+  const A = ruAnswers(), mine = A.dr[dr.id] || {}, courses = ruCourses(dr), again = courses.length > 1 && courses[0] !== dr;
+  const many = courses.length > 1;
+  const name = hep ? "ALT" : "ALP", cat = (matchAgent(dr.name) || {}).cat || "N/A";
+  const t = ruTiming(dr, on, hep), lat = dayDiff(pd(dr.start), pd(on.date));
+  const off = dr.stop ? dayDiff(pd(dr.stop), pd(on.date)) : -1;
+  const course = ruCourse(dr, on, hep), oth = ruOthers(dr, on, hep);
+  const items = [
+    { n:1, auto: again && t !== "x" ? null : t,
+      why: again && t !== "x" ? "This drug is in the case more than once: re-exposure has its own windows"
+           : off > 0 ? "Onset " + off + " d after stopping" : lat < 0 ? "Injury preceded the first dose" : "Onset " + lat + " d after starting",
+      opts: [["w", 2, "5–90 days from the start (re-exposure: " + (hep ? "1–15" : "1–90") + " days)"],
+             ["o", 1, "Under 5 or over 90 days from the start (re-exposure: over " + (hep ? 15 : 90) + " days)"],
+             ["s", 1, "Started after stopping, within " + (hep ? 15 : 30) + " days"],
+             ["sl", 1, "Slowly metabolised drug, more than " + (hep ? 15 : 30) + " days after stopping"],
+             ["x", null, "Does not fit: before the first dose, or too long after stopping"]] },
+    { n:2, auto: course.v, why: course.why,
+      note: "Choose “no information” if steroids or ursodeoxycholic acid were given while the values fell.",
+      opts: hep ? [["h3", 3, "ALT fell ≥50% within 8 days"], ["h2", 2, "ALT fell ≥50% within 30 days"],
+                   ["h0", 0, "No information, drug continued, or ≥50% fall only after day 30"],
+                   ["h-2", -2, "Fall under 50% after day 30, or ALT rose again"]]
+                : [["c2", 2, "ALP fell ≥50% within 180 days"], ["c1", 1, "ALP fell under 50% within 180 days"],
+                   ["c0", 0, "No information, unchanged, higher, or drug continued"]],
+      note2: "The fall is measured between the " + name + " peak and the upper limit of normal." },
+    { n:3, parts:[
+        { k:"alc", label:"Alcohol now", opts:[["1",1,"Over 2 drinks a day (women) or 3 (men)"],["0",0,"2 or fewer (women), 3 or fewer (men)"]] },
+        { k:"age", label:"Age", opts:[["1",1,"55 or older"],["0",0,"Under 55"]] }
+      ].concat(hep ? [] : [{ k:"preg", label:"Pregnancy", opts:[["1",1,"Pregnant"],["0",0,"Not pregnant"]] }]),
+      note: "One drink is 10 g of alcohol." },
+    { n:4, auto: oth.v, why: oth.why,
+      note: "Also count drugs and herbs that are not entered in the case.",
+      opts: [["none",0,"None, or no information"], ["bad",0,"Another one, with timing that does not fit"],
+             ["fit",-1,"Another one, with timing that fits"], ["tox",-2,"A known hepatotoxin, with timing that fits"],
+             ["proof",-3,"Another one with evidence it caused this (rechallenge or validated test)"]] },
+    { n:5 },
+    { n:6, auto:null,
+      why: /^[A-D]/.test(cat) ? "LiverTox category " + cat + ": published. Check the product label" : "Check the product label and LiverTox",
+      opts: [["lab",2,"Liver injury is in the product label"], ["pub",1,"Published but not in the label"], ["unk",0,"Not known"]] },
+    { n:7, auto: many ? null : "no", why: many ? "This drug is in the case more than once: choose the answer" : "One course of this drug in the case",
+      opts: [["pos",3,name + " doubled with this drug alone, and was under " + (hep ? "5" : "2") + "× ULN before it"],
+             ["with",1,name + " doubled with this drug and the others taken the first time"],
+             ["neg",-2,name + " rose but stayed within normal, same conditions as the first time"],
+             ["no",0,"No re-exposure, or any other result"]] }
+  ];
+  items.forEach(function(it){
+    it.title = RU_TITLE[it.n - 1];
+    if(it.n === 3){
+      let sum = 0, done = true;
+      it.parts.forEach(function(p){ if(A.pt[p.k] === undefined) done = false; else sum += Number(A.pt[p.k]); });
+      it.points = done ? sum : null;
+      return;
+    }
+    if(it.n === 5){ ruCauseScore(it, A.pt); return; }
+    const has = function(v){ return it.opts.some(function(o){ return o[0] === v; }); };
+    it.mine = has(mine[it.n]) ? mine[it.n] : null;
+    it.value = it.mine || (has(it.auto) ? it.auto : null);
+    const o = it.opts.find(function(x){ return x[0] === it.value; });
+    it.points = o ? o[1] : null;
+    it.chosen = o ? o[2] : "";
+    it.excluded = !!o && o[1] === null;
+  });
+  return items;
+}
+function ruCauseScore(it, pt){
+  const ruled = pt.ruled || {}, n = RU_CAUSES.filter(function(c){ return ruled[c[0]]; }).length;
+  const g1 = RU_CAUSES.slice(0, RU_GROUP1).filter(function(c){ return ruled[c[0]]; }).length;
+  it.g1 = g1; it.n5 = n;
+  it.points = pt.alt ? -3 : !n && !pt.none ? null : n === RU_CAUSES.length ? 2 : g1 === RU_GROUP1 ? 1 : g1 >= 5 ? 0 : -2;
+  it.chosen = it.points === null ? "" : pt.alt ? "Another cause is highly probable"
+    : g1 + " of 7 group I and " + (n - g1) + " of 5 group II causes ruled out";
+}
+/* the score for one drug */
+function ruScore(dr){
+  const on = ruOnset();
+  if(!on) return { stop:"RUCAM applies when ALT is ≥5× ULN or ALP is ≥2× ULN. No result in the case reaches that yet." };
+  const r = rValue(on);
+  if(r === null) return { stop:"Add both ALT and ALP to the result of " + fmtDate(on.date) + ", to choose the RUCAM scale." };
+  const pat = patternOf(r), hep = pat === "Hepatocellular", items = ruItems(dr, on, hep);
+  const done = items.filter(function(i){ return i.points !== null || i.excluded; }).length;
+  const total = items.reduce(function(a, i){ return a + (i.points || 0); }, 0);
+  const excluded = items[0].excluded;
+  const grade = !excluded && done === 7 ? RU_GRADE.find(function(g){ return total >= g.min; }) : null;
+  return { on:on, r:r, pat:pat, hep:hep, items:items, done:done, total:total, grade:grade, excluded:excluded };
+}
+function ruShort(sc){
+  return sc.stop ? "—" : sc.excluded ? "Timing does not fit" : sc.grade ? sc.total + " · " + sc.grade.t : sc.done + " of 7 answered";
+}
+
+/* one row per drug for the report and the CSV: points of items 1–7 ("?" unanswered), total and grade */
+function ruRows(){
+  return sortedDrugs().map(function(dr){
+    const e = matchAgent(dr.name), sc = ruScore(dr), name = e ? e.g : dr.name;
+    if(sc.stop) return { name:name, pts:["—","—","—","—","—","—","—"], total:"—", grade:"Not scored", scale:"" };
+    return { name:name, scale: sc.hep ? "Hepatocellular" : "Cholestatic or mixed",
+      pts: sc.items.map(function(i){ return i.excluded ? "×" : i.points === null ? "?" : String(i.points); }),
+      total: sc.grade ? String(sc.total) : "—",
+      grade: sc.excluded ? "Timing does not fit" : sc.grade ? sc.grade.t : sc.done + " of 7 answered" };
+  });
+}
+
+function ruOptButtons(opts, value, auto, attrs){
+  return '<div class="ru-opts">' + opts.map(function(o){
+    return '<button type="button" class="ru-opt' + (value === o[0] ? ' on' : '') + '" aria-pressed="' + (value === o[0]) + '" ' + attrs + ' data-v="' + o[0] + '">' +
+      '<b>' + (o[1] === null ? "×" : o[1] > 0 ? "+" + o[1] : o[1] < 0 ? "−" + -o[1] : "0") + '</b>' +
+      '<span>' + esc(o[2]) + '</span>' + (auto === o[0] ? '<i>From case</i>' : '') + '</button>';
+  }).join("") + '</div>';
+}
+function ruBody(it, dr){
+  const A = ruAnswers();
+  if(it.n === 3){
+    return it.parts.map(function(p){
+      return '<p class="ru-sub">' + p.label + '</p>' + ruOptButtons(p.opts, A.pt[p.k], null, 'data-rupt="' + p.k + '"');
+    }).join("") + '<p class="ru-why">' + it.note + '</p>';
+  }
+  if(it.n === 5){
+    const ruled = A.pt.ruled || {};
+    const box = function(c){
+      return '<label class="ru-chk"><input type="checkbox" data-rucause="' + c[0] + '"' + (ruled[c[0]] ? ' checked' : '') + '><span>' + esc(c[1]) + '</span></label>';
+    };
+    return '<p class="ru-why">Tick each cause that has been ruled out.</p>' +
+      '<p class="ru-sub">Group I</p>' + RU_CAUSES.slice(0, RU_GROUP1).map(box).join("") +
+      '<p class="ru-sub">Group II</p>' + RU_CAUSES.slice(RU_GROUP1).map(box).join("") +
+      ruOptButtons([["none",-2,"Nothing ruled out yet"],["alt",-3,"Another cause is highly probable"]],
+                   A.pt.alt ? "alt" : A.pt.none && !it.n5 ? "none" : null, null, 'data-ru5') +
+      '<p class="ru-why">All 12 ruled out +2 · all of group I +1 · 5 or 6 of group I 0 · fewer than 5 −2.</p>';
+  }
+  return (it.why ? '<p class="ru-why">' + esc(it.why) + '</p>' : '') +
+    ruOptButtons(it.opts, it.value, it.auto, 'data-ru="' + it.n + '"') +
+    (it.mine && it.auto && it.mine !== it.auto ? '<button type="button" class="ghost" data-rucase="' + it.n + '">Use the answer from the case</button>' : '') +
+    (it.note ? '<p class="ru-why">' + it.note + '</p>' : '') + (it.note2 ? '<p class="ru-why">' + it.note2 + '</p>' : '');
+}
+function renderRucam(){
+  const box = document.getElementById("rucam");
+  const drugs = sortedDrugs();
+  if(!drugs.length){ box.innerHTML = '<p class="ru-why">Add a drug and its liver tests to score it.</p>'; return; }
+  let dr = drugs.find(function(d){ return d.id === ruSel; });
+  if(!dr){
+    const on = onsetLab();
+    dr = drugsByFit(on ? patternOf(rValue(on)) : null)[0];
+    ruSel = dr.id;
+  }
+  const sc = ruScore(dr);
+  const pick = drugs.length > 1 ? '<div class="ru-drugs">' + drugs.map(function(d){
+      const e = matchAgent(d.name), s = ruScore(d);
+      return '<button type="button" class="' + (d.id === ruSel ? "on" : "") + '" aria-pressed="' + (d.id === ruSel) + '" data-rudrug="' + d.id + '">' +
+        '<b>' + esc(e ? e.g : d.name) + '</b><span>' + ruShort(s) + '</span></button>';
+    }).join("") + '</div>' : '';
+  const e = matchAgent(dr.name);
+  if(sc.stop){ box.innerHTML = pick + '<p class="ru-why">' + sc.stop + '</p>'; return; }
+  const chip = sc.excluded ? { t:"Not scored", s:"mute" } : sc.grade || { t:sc.done + " of 7 answered", s:"mute" };
+  const head = '<div class="ru-total ' + chip.s + '" role="status">' +
+      '<div class="ru-num">' + (sc.excluded ? "—" : sc.total) + '</div>' +
+      '<div><span class="chip ' + chip.s + '">' + chip.t + '</span>' +
+      '<p class="ru-agent">' + esc(e ? e.g : dr.name) + '</p>' +
+      '<p class="ru-why">' + (sc.excluded ? "The timing rules this drug out, so RUCAM gives no score."
+        : sc.grade ? "Updated RUCAM total" : "Score so far. The grade shows when all seven are answered.") + '</p></div></div>' +
+    '<p class="ru-scale">' + (sc.hep ? "Hepatocellular scale" : "Cholestatic or mixed scale") + '</p>' +
+    '<p class="ru-why">R ' + sc.r.toFixed(1) + ' on ' + fmtDate(sc.on.date) + '</p>';
+  box.innerHTML = pick + head + sc.items.map(function(it){
+    const key = dr.id + ":" + it.n;
+    const open = key in RU_OPEN ? RU_OPEN[key] : it.points === null && !it.excluded;
+    const pts = it.excluded ? "×" : it.points === null ? "?" : it.points > 0 ? "+" + it.points : it.points < 0 ? "−" + -it.points : "0";
+    const line = it.n === 3 ? (it.points === null ? "Answer" : "Answered") : it.chosen || "Answer";
+    return '<details class="ru-item' + (it.points === null && !it.excluded ? " todo" : "") + '" data-ruitem="' + key + '"' + (open ? " open" : "") + '>' +
+      '<summary><span class="ru-n">' + it.n + '</span><span class="ru-t"><b>' + it.title + '</b><small>' + esc(line) + '</small>' + (it.value && !it.mine ? '<em>From case</em>' : '') + '</span>' +
+      '<span class="ru-pts">' + pts + '</span></summary><div class="ru-in">' + ruBody(it, dr) + '</div></details>';
+  }).join("") +
+  '<p class="ru-why">Total: 0 or less excluded · 1–2 unlikely · 3–5 possible · 6–8 probable · 9 or more highly probable. Score each drug separately. For acute liver injury, not for existing chronic liver disease.</p>';
+}
+function ruClick(ev){
+  const b = ev.target.closest("button,input");
+  if(!b) return;
+  const A = ruAnswers(), at = function(n){ return b.getAttribute(n); };
+  if(at("data-rudrug")) ruSel = at("data-rudrug");
+  else if(at("data-rupt")) A.pt[at("data-rupt")] = at("data-v");
+  else if(b.hasAttribute("data-ru5")){
+    A.pt.alt = at("data-v") === "alt";
+    A.pt.none = at("data-v") === "none";
+    if(A.pt.none) A.pt.ruled = {};
+  }
+  else if(at("data-rucause")){ A.pt.ruled = A.pt.ruled || {}; A.pt.ruled[at("data-rucause")] = b.checked; A.pt.none = !b.checked && A.pt.none; }
+  else if(at("data-ru")) (A.dr[ruSel] = A.dr[ruSel] || {})[at("data-ru")] = at("data-v");
+  else if(at("data-rucase")) delete A.dr[ruSel][at("data-rucase")];
+  else return;
+  /* redraw in place, and give the keyboard its button back */
+  const key = ["data-rudrug","data-rupt","data-ru","data-rucause"].find(function(n){ return b.hasAttribute(n); });
+  const find = key ? '[' + key + '="' + at(key) + '"]' + (at("data-v") ? '[data-v="' + at("data-v") + '"]' : '') : b.hasAttribute("data-ru5") ? '[data-ru5][data-v="' + at("data-v") + '"]' : null;
+  /* an item being answered stays open, so the choice can be seen and changed */
+  const item = b.closest("details[data-ruitem]");
+  if(item) RU_OPEN[item.getAttribute("data-ruitem")] = true;
+  MEMO = {};
+  renderRucam(); scheduleSave();
+  const again = find && document.querySelector("#rucam " + find);
+  if(again) again.focus({ preventScroll:true });
+}
+
+/* ============================================================
    Tables
    ============================================================ */
 const LAB_SHORT = { alt:"ALT", ast:"AST", alp:"ALP", ggt:"GGT", tbil:"T.bili", alb:"Alb", inr:"INR" };
@@ -2591,6 +2920,9 @@ const CORE_REFS = [
   { s: "Danan &amp; Benichou 1993", d: "CIOMS/RUCAM timing criteria behind the timing verdict", id: "PMID 8229110",
     u: "https://pubmed.ncbi.nlm.nih.gov/8229110/",
     f: "Danan G, Benichou C. Causality assessment of adverse reactions to drugs — I. A novel method based on the conclusions of international consensus meetings: application to drug-induced liver injuries. J Clin Epidemiol. 1993;46(11):1323–30." },
+  { s: "Danan &amp; Teschke 2016", d: "Updated RUCAM: the seven items and their points", id: "PMID 26712744",
+    u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4730261/",
+    f: "Danan G, Teschke R. RUCAM in drug and herb induced liver injury: the update. Int J Mol Sci. 2016;17(1):14." },
   { s: "Aithal et al. 2011", d: "DILI case definition, the R value and the onset threshold", id: "PMID 21544079",
     u: "https://pubmed.ncbi.nlm.nih.gov/21544079/",
     f: "Aithal GP, Watkins PB, Andrade RJ, et al. Case definition and phenotype standardization in drug-induced liver injury. Clin Pharmacol Ther. 2011;89(6):806–15." },
@@ -2667,7 +2999,7 @@ function render(){
   document.getElementById("setNow").textContent = "ALT " + S.uln.alt + " · ALP " + S.uln.alp + " · bilirubin " + S.uln.tbil;
   renderChart(); renderLegend(); renderReadout();
   document.getElementById("glance").hidden = !S.labs.length;
-  renderFlags(); renderAgentTable(); renderLabTable(); renderRefs();
+  renderFlags(); renderAgentTable(); renderRucam(); renderLabTable(); renderRefs();
   scheduleSave();
 }
 
@@ -2705,7 +3037,8 @@ function isExample(){
 /* An example nobody has changed */
 function untouchedExample(){
   return Object.keys(SAMPLES).some(function(n){ const x = SAMPLES[n], j = JSON.stringify;
-    return x.caseId === S.caseId && x.clinician === S.clinician &&
+    return !(S.ru && (Object.keys(S.ru.pt).some(function(k){ return k !== "ruled"; }) || Object.keys(S.ru.pt.ruled || {}).length || Object.keys(S.ru.dr).length)) &&
+      x.caseId === S.caseId && x.clinician === S.clinician &&
       j(x.drugs) === j(S.drugs.map(function(d){ return [d.name, d.start, d.stop]; })) &&
       j(x.labs) === j(S.labs.map(function(l){ return [l.date, l.alt, l.ast, l.alp, l.ggt, l.tbil, l.alb, l.inr]; })); });
 }
@@ -2912,6 +3245,10 @@ function csv(){
     const lat = on ? dayDiff(pd(dr.start), pd(on.date)) : "";
     rows.push([e?e.g:dr.name, e?e.cat:"N/A", e?patText(e):"", dr.start, dr.stop||"ongoing", dur, lat, t.t, dc.t].map(q).join(","));
   });
+  rows.push("");
+  rows.push("UPDATED RUCAM (2016)");
+  rows.push(["Agent","Scale","1 Time to onset","2 Course","3 Risk factors","4 Other drugs","5 Other causes","6 Known hepatotoxicity","7 Re-exposure","Total","Causality"].map(q).join(","));
+  ruRows().forEach(function(r){ rows.push([r.name, r.scale].concat(r.pts, [r.total, r.grade]).map(q).join(",")); });
   rows.push("");
   rows.push("LIVER CHEMISTRY");
   rows.push(["Date","ALT (U/L)","AST (U/L)","ALP (U/L)","GGT (U/L)","Total bilirubin (mg/dL)","Albumin (g/dL)","INR","R value","Pattern","Meets DILI criteria","Hy's Law"].map(q).join(","));
@@ -3194,6 +3531,22 @@ function buildPage2(){
     m += eLine(M, y, A4W - M, y, C.rule);
     y += 10;
   });
+
+  /* RUCAM */
+  if(sortedDrugs().length){
+    m += eTxt(M, y, "UPDATED RUCAM (DANAN &amp; TESCHKE 2016)", { size:8, font:F_MONO, fill:C.ink3, ls:".1em" });
+    y += 10;
+    const rT = eTable(M, y, w,
+      [{t:"Agent",f:.31}].concat([1,2,3,4,5,6,7].map(function(n){ return { t:String(n), f:.05, a:"r" }; }),
+       [{t:"Total",f:.08,a:"r"},{t:"Causality",f:.26,a:"r"}]),
+      ruRows().map(function(r){ return [{ v:r.name, b:true }].concat(r.pts, [{ v:r.total, b:true }, r.grade]); }));
+    m += rT.m; y += rT.h + 11;
+    m += eTxt(M, y, "Items: 1 time to onset · 2 course after stopping · 3 risk factors · 4 other drugs · 5 other causes · 6 known hepatotoxicity · 7 re-exposure.",
+              { size:7.5, fill:C.ink3 });
+    y += 10;
+    m += eTxt(M, y, "? = not answered. A total is given only when all seven items are answered.", { size:7.5, fill:C.ink3 });
+    y += 16;
+  }
 
   /* references */
   m += eTxt(M, y + 4, "REFERENCES", { size:8, font:F_MONO, fill:C.ink3, ls:".1em" });
@@ -3912,6 +4265,10 @@ function init(){
     if(xl){ S.labs = S.labs.filter(function(x){ return x.id !== xl; }); if(editLab === xl) resetLabForm(); render(); }
   });
 
+  const rucam = document.getElementById("rucam");
+  rucam.addEventListener("click", ruClick);
+  rucam.addEventListener("toggle", function(ev){ if(ev.target.dataset.ruitem) RU_OPEN[ev.target.dataset.ruitem] = ev.target.open; }, true);
+
   const agentTable = document.getElementById("agentTable");
   agentTable.addEventListener("click", function(ev){
     if(ev.target.closest("button") || ev.target.closest("a")) return;
@@ -3979,6 +4336,7 @@ const changelogData=[
   "version": "v1.8.3",
   "date": "January 2, 2027",
   "features": [
+   "Full updated RUCAM score (Danan and Teschke 2016) in Case timeline, drug by drug. The case fills in what it records, you answer the rest, and the score is in the A4 report and CSV.",
    "Simpler liver icon: one colour, two lobes, with the warning mark."
   ],
   "bugs": []
@@ -4422,7 +4780,7 @@ const T = [
 ["Source of every likelihood category and injury pattern shown here","ที่มาของระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บทั้งหมดในแอป"],["Injury patterns, latency and dechallenge","รูปแบบการบาดเจ็บ ระยะแฝง และ dechallenge"],["CIOMS/RUCAM timing criteria behind the timing verdict","เกณฑ์ช่วงเวลา CIOMS/RUCAM ที่ใช้ตัดสิน"],
 ["DILI case definition, the R value and the onset threshold","นิยามผู้ป่วย DILI ค่า R และเกณฑ์วันเริ่มเกิด"],["DILI types and phenotypes, NEJM review","ชนิดและลักษณะของ DILI บทความทบทวนใน NEJM"],["Source of the Hy’s Law criteria applied on this page","ที่มาของเกณฑ์ Hy’s Law ที่ใช้ในหน้านี้"],
 ["LiverTox page","หน้า LiverTox"],["N/A · search","N/A · ค้นหา"],["Citation coverage.","ความครอบคลุมของการอ้างอิง"],
-["Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; they are not verbatim text. Open the linked chapter for the authoritative entry, its case series and its own bibliography. This tool supports case documentation and teaching — it does not establish causality and does not replace clinical judgement or formal RUCAM adjudication.","ระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บสรุปย่อจาก LiverTox สำหรับใช้ข้างเตียง ไม่ใช่ข้อความต้นฉบับ โปรดเปิดบทที่ลิงก์ไว้เพื่อดูข้อมูลฉบับเต็ม รายงานผู้ป่วย และเอกสารอ้างอิง เครื่องมือนี้ช่วยบันทึกเคสและการสอน ไม่ได้พิสูจน์ความเป็นเหตุเป็นผล และไม่แทนดุลยพินิจทางคลินิกหรือการประเมิน RUCAM อย่างเป็นทางการ"],
+["Likelihood categories and injury patterns are summarised from LiverTox and condensed for bedside use; they are not verbatim text. Open the linked chapter for the authoritative entry, its case series and its own bibliography. This tool supports case documentation and teaching — it does not establish causality and does not replace clinical judgement. A RUCAM score is an aid to that judgement and is only as complete as the answers entered.","ระดับโอกาสก่อโรคและรูปแบบการบาดเจ็บสรุปย่อจาก LiverTox สำหรับใช้ข้างเตียง ไม่ใช่ข้อความต้นฉบับ โปรดเปิดบทที่ลิงก์ไว้เพื่อดูข้อมูลฉบับเต็ม รายงานผู้ป่วย และเอกสารอ้างอิง เครื่องมือนี้ช่วยบันทึกเคสและการสอน ไม่ได้พิสูจน์ความเป็นเหตุเป็นผล และไม่แทนดุลยพินิจทางคลินิก คะแนน RUCAM เป็นเครื่องช่วยตัดสินใจ และสมบูรณ์เท่าที่คำตอบที่ใส่เท่านั้น"],
 ["Export","ส่งออก"],["A two-page A4 report — timeline and data on page one, assessment and references on page two — or the raw case data as CSV.","รายงาน A4 สองหน้า (ภาษาอังกฤษ) หน้าแรกเป็นไทม์ไลน์และข้อมูล หน้าสองเป็นการประเมินและเอกสารอ้างอิง หรือส่งออกข้อมูลดิบเป็น CSV"],
 ["Data as CSV","ข้อมูลเป็น CSV"],["Export A4 report","ส่งออกรายงาน A4"],["A4 case report","รายงานผู้ป่วย A4"],["Page one carries the timeline and both data tables; page two carries the assessment and references.","หน้าแรกมีไทม์ไลน์และตารางข้อมูลทั้งสอง หน้าสองมีการประเมินและเอกสารอ้างอิง"],
 ["Close","ปิด"],["Save PDF","บันทึก PDF"],["Save JPG","บันทึก JPG"],["Print…","พิมพ์…"],["Rendering…","กำลังสร้าง…"],["Rendering both pages…","กำลังสร้างทั้งสองหน้า…"],
@@ -4436,6 +4794,95 @@ const T = [
 ["Case data as CSV","ข้อมูลผู้ป่วยเป็น CSV"],["Paste into Excel, Sheets or Numbers. Exposures, every liver chemistry with its R value, and the reference list.","วางใน Excel, Sheets หรือ Numbers ได้ มีรายการยา ผลตรวจตับทุกครั้งพร้อมค่า R และเอกสารอ้างอิง"],
 ["Copy to clipboard","คัดลอก"],["Download .csv","ดาวน์โหลด .csv"],["Everything is selectable above — copy manually if the buttons are blocked in this viewer.","เลือกข้อความด้านบนได้ทั้งหมด ถ้าปุ่มใช้ไม่ได้ให้คัดลอกเอง"],
 ["Copied. Paste into a spreadsheet.","คัดลอกแล้ว นำไปวางในตารางคำนวณได้"],["This viewer blocks clipboard access. The text is selected — press Ctrl+C (or Cmd+C) to copy it.","หน้าจอนี้ปิดกั้นคลิปบอร์ด ข้อความถูกเลือกไว้แล้ว กด Ctrl+C (หรือ Cmd+C) เพื่อคัดลอก"],["Preparing the file…","กำลังเตรียมไฟล์…"],
+/* RUCAM */
+["RUCAM score","คะแนน RUCAM"],
+["Causality","ความสัมพันธ์เชิงสาเหตุ"],
+["Updated RUCAM, 2016","RUCAM ฉบับปรับปรุง ปี 2016"],
+["Add a drug and its liver tests to score it.","เพิ่มยาและผลตรวจตับเพื่อคิดคะแนน"],
+["RUCAM applies when ALT is ≥5× ULN or ALP is ≥2× ULN. No result in the case reaches that yet.","ใช้ RUCAM เมื่อ ALT ≥5× ULN หรือ ALP ≥2× ULN ยังไม่มีผลตรวจในเคสที่ถึงเกณฑ์"],
+["Time to onset","ระยะเวลาจนเกิดอาการ"],
+["Course after stopping","การดำเนินโรคหลังหยุดยา"],
+["Risk factors","ปัจจัยเสี่ยง"],
+["Other drugs and herbs","ยาและสมุนไพรอื่น"],
+["Other causes","สาเหตุอื่น"],
+["Known hepatotoxicity of this drug","ข้อมูลพิษต่อตับของยานี้"],
+["Re-exposure","การได้รับยาซ้ำ"],
+["Highly probable","น่าจะใช่มาก"],
+["Not scored","ไม่คิดคะแนน"],
+["Timing does not fit","ช่วงเวลาไม่เข้ากัน"],
+["Answer","ยังไม่ได้ตอบ"],
+["Answered","ตอบแล้ว"],
+["From case","จากข้อมูลเคส"],
+["Use the answer from the case","ใช้คำตอบจากข้อมูลเคส"],
+["The timing rules this drug out, so RUCAM gives no score.","ช่วงเวลาไม่เข้ากับยานี้ จึงไม่คิดคะแนน RUCAM"],
+["Updated RUCAM total","คะแนนรวม RUCAM"],
+["Score so far. The grade shows when all seven are answered.","คะแนนขณะนี้ ระดับจะแสดงเมื่อตอบครบทั้ง 7 ข้อ"],
+["Hepatocellular scale","เกณฑ์ hepatocellular"],
+["Cholestatic or mixed scale","เกณฑ์ cholestatic หรือ mixed"],
+["5–90 days from the start (re-exposure: 1–15 days)","5–90 วันหลังเริ่มยา (ได้ยาซ้ำ: 1–15 วัน)"],
+["5–90 days from the start (re-exposure: 1–90 days)","5–90 วันหลังเริ่มยา (ได้ยาซ้ำ: 1–90 วัน)"],
+["Under 5 or over 90 days from the start (re-exposure: over 15 days)","น้อยกว่า 5 หรือมากกว่า 90 วันหลังเริ่มยา (ได้ยาซ้ำ: มากกว่า 15 วัน)"],
+["Under 5 or over 90 days from the start (re-exposure: over 90 days)","น้อยกว่า 5 หรือมากกว่า 90 วันหลังเริ่มยา (ได้ยาซ้ำ: มากกว่า 90 วัน)"],
+["Started after stopping, within 15 days","เกิดหลังหยุดยา ภายใน 15 วัน"],
+["Started after stopping, within 30 days","เกิดหลังหยุดยา ภายใน 30 วัน"],
+["Slowly metabolised drug, more than 15 days after stopping","ยาที่ถูกกำจัดช้า เกิดหลังหยุดยามากกว่า 15 วัน"],
+["Slowly metabolised drug, more than 30 days after stopping","ยาที่ถูกกำจัดช้า เกิดหลังหยุดยามากกว่า 30 วัน"],
+["Does not fit: before the first dose, or too long after stopping","ไม่เข้ากัน: เกิดก่อนเริ่มยา หรือหลังหยุดยานานเกินไป"],
+["This drug is in the case more than once: re-exposure has its own windows","ยานี้อยู่ในเคสมากกว่าหนึ่งครั้ง การได้ยาซ้ำใช้ช่วงเวลาต่างกัน"],
+["This drug is in the case more than once: choose the answer","ยานี้อยู่ในเคสมากกว่าหนึ่งครั้ง โปรดเลือกคำตอบ"],
+["No stop date: the drug is taken as continued","ไม่มีวันหยุดยา ถือว่ายังใช้ยาต่อ"],
+["ALT fell ≥50% within 8 days","ALT ลดลง ≥50% ภายใน 8 วัน"],
+["ALT fell ≥50% within 30 days","ALT ลดลง ≥50% ภายใน 30 วัน"],
+["No information, drug continued, or ≥50% fall only after day 30","ไม่มีข้อมูล ใช้ยาต่อ หรือลดลง ≥50% หลังวันที่ 30"],
+["Fall under 50% after day 30, or ALT rose again","ลดลงน้อยกว่า 50% หลังวันที่ 30 หรือ ALT สูงขึ้นอีก"],
+["ALP fell ≥50% within 180 days","ALP ลดลง ≥50% ภายใน 180 วัน"],
+["ALP fell under 50% within 180 days","ALP ลดลงน้อยกว่า 50% ภายใน 180 วัน"],
+["No information, unchanged, higher, or drug continued","ไม่มีข้อมูล ไม่เปลี่ยนแปลง สูงขึ้น หรือใช้ยาต่อ"],
+["Choose “no information” if steroids or ursodeoxycholic acid were given while the values fell.","หากได้ steroids หรือ ursodeoxycholic acid ช่วงที่ค่าลดลง ให้เลือก “ไม่มีข้อมูล”"],
+["The fall is measured between the ALT peak and the upper limit of normal.","คิดการลดลงจากช่วงระหว่าง ALT สูงสุดกับค่าปกติสูงสุด"],
+["The fall is measured between the ALP peak and the upper limit of normal.","คิดการลดลงจากช่วงระหว่าง ALP สูงสุดกับค่าปกติสูงสุด"],
+["Alcohol now","การดื่มแอลกอฮอล์ปัจจุบัน"],
+["Over 2 drinks a day (women) or 3 (men)","มากกว่า 2 ดื่มมาตรฐานต่อวัน (หญิง) หรือ 3 (ชาย)"],
+["2 or fewer (women), 3 or fewer (men)","ไม่เกิน 2 (หญิง) ไม่เกิน 3 (ชาย)"],
+["Age","อายุ"],
+["55 or older","55 ปีขึ้นไป"],
+["Under 55","น้อยกว่า 55 ปี"],
+["Pregnancy","การตั้งครรภ์"],
+["Pregnant","ตั้งครรภ์"],
+["Not pregnant","ไม่ได้ตั้งครรภ์"],
+["One drink is 10 g of alcohol.","1 ดื่มมาตรฐาน = แอลกอฮอล์ 10 กรัม"],
+["No other drug in the case","ไม่มียาอื่นในเคส"],
+["No other drug in the case fits the timing","ไม่มียาอื่นในเคสที่ช่วงเวลาเข้ากัน"],
+["Also count drugs and herbs that are not entered in the case.","นับรวมยาและสมุนไพรที่ไม่ได้ใส่ในเคสด้วย"],
+["None, or no information","ไม่มี หรือไม่มีข้อมูล"],
+["Another one, with timing that does not fit","มียาอื่น แต่ช่วงเวลาไม่เข้ากัน"],
+["Another one, with timing that fits","มียาอื่นที่ช่วงเวลาเข้ากัน"],
+["A known hepatotoxin, with timing that fits","มียาที่ทราบว่าเป็นพิษต่อตับและช่วงเวลาเข้ากัน"],
+["Another one with evidence it caused this (rechallenge or validated test)","มียาอื่นที่มีหลักฐานว่าเป็นสาเหตุ (ได้ซ้ำแล้วเกิด หรือการตรวจที่ยอมรับ)"],
+["Check the product label and LiverTox","ตรวจสอบเอกสารกำกับยาและ LiverTox"],
+["Liver injury is in the product label","มีระบุการบาดเจ็บของตับในเอกสารกำกับยา"],
+["Published but not in the label","มีรายงานตีพิมพ์ แต่ไม่อยู่ในเอกสารกำกับยา"],
+["Not known","ไม่เคยมีข้อมูล"],
+["One course of this drug in the case","ในเคสมีการใช้ยานี้ครั้งเดียว"],
+["ALT doubled with this drug alone, and was under 5× ULN before it","ได้ยานี้ตัวเดียวแล้ว ALT เพิ่ม 2 เท่า โดยก่อนได้ <5× ULN"],
+["ALP doubled with this drug alone, and was under 2× ULN before it","ได้ยานี้ตัวเดียวแล้ว ALP เพิ่ม 2 เท่า โดยก่อนได้ <2× ULN"],
+["ALT doubled with this drug and the others taken the first time","ได้ยานี้พร้อมยาชุดเดิมแล้ว ALT เพิ่ม 2 เท่า"],
+["ALP doubled with this drug and the others taken the first time","ได้ยานี้พร้อมยาชุดเดิมแล้ว ALP เพิ่ม 2 เท่า"],
+["ALT rose but stayed within normal, same conditions as the first time","ALT เพิ่มแต่ยังอยู่ในเกณฑ์ปกติ ในสภาพเดียวกับครั้งแรก"],
+["ALP rose but stayed within normal, same conditions as the first time","ALP เพิ่มแต่ยังอยู่ในเกณฑ์ปกติ ในสภาพเดียวกับครั้งแรก"],
+["No re-exposure, or any other result","ไม่ได้ยาซ้ำ หรือผลแบบอื่น"],
+["Tick each cause that has been ruled out.","เลือกสาเหตุที่ตัดออกได้แล้ว"],
+["Group I","กลุ่ม I"],
+["Group II","กลุ่ม II"],
+["Biliary obstruction: ultrasound with Doppler, CT or MRC","ท่อน้ำดีอุดตัน: ultrasound ร่วม Doppler, CT หรือ MRC"],
+["Alcoholism (AST/ALT ≥ 2)","โรคพิษสุรา (AST/ALT ≥ 2)"],
+["Recent acute hypotension, especially with heart disease","ความดันต่ำเฉียบพลันล่าสุด โดยเฉพาะผู้มีโรคหัวใจ"],
+["Underlying disease: sepsis, metastatic cancer, autoimmune hepatitis, chronic hepatitis B or C, PBC, PSC, genetic liver disease","โรคเดิม: sepsis, มะเร็งแพร่กระจาย, autoimmune hepatitis, ตับอักเสบเรื้อรัง B หรือ C, PBC, PSC, โรคตับทางพันธุกรรม"],
+["Nothing ruled out yet","ยังตัดสาเหตุใดไม่ได้"],
+["Another cause is highly probable","มีสาเหตุอื่นที่น่าจะใช่มาก"],
+["All 12 ruled out +2 · all of group I +1 · 5 or 6 of group I 0 · fewer than 5 −2.","ตัดได้ครบ 12 ข้อ +2 · ครบกลุ่ม I +1 · กลุ่ม I 5–6 ข้อ 0 · น้อยกว่า 5 ข้อ −2"],
+["Total: 0 or less excluded · 1–2 unlikely · 3–5 possible · 6–8 probable · 9 or more highly probable. Score each drug separately. For acute liver injury, not for existing chronic liver disease.","คะแนนรวม: ≤0 ตัดออกได้ · 1–2 ไม่น่าใช่ · 3–5 อาจเป็นไปได้ · 6–8 น่าจะใช่ · ≥9 น่าจะใช่มาก คิดแยกทีละยา ใช้กับตับบาดเจ็บเฉียบพลัน ไม่ใช้กับโรคตับเรื้อรังเดิม"],
+["Updated RUCAM: the seven items and their points","RUCAM ฉบับปรับปรุง: 7 ข้อและคะแนน"],
 /* agent index */
 ["Reference set","ชุดข้อมูลอ้างอิง"],["LiverTox agent index","ดัชนียา LiverTox"],["Search generic name, brand name or drug class","ค้นชื่อสามัญ ชื่อการค้า หรือกลุ่มยา"],["Every agent","ยาทั้งหมด"],["Use","ใช้"],
 ["A/B established · C probable · D possible · E* suspected · E unlikely","A/B ยืนยันแล้ว · C น่าจะเป็น · D อาจเป็นไปได้ · E* สงสัย · E ไม่น่าเป็น"],
@@ -4487,6 +4934,21 @@ const P = [
 [/^Latency (\d+) d$/, "ระยะแฝง $1 วัน"],
 [/^No (ALT|ALP) recorded after onset$/, "ไม่มีผล $1 หลังเริ่มเกิด"],
 [/^No (ALT|ALP) recorded after the peak$/, "ไม่มีผล $1 หลังค่าสูงสุด"],
+[/^(\d+) of 7 answered$/, "ตอบแล้ว $1 จาก 7 ข้อ"],
+[/^Onset (\d+) d after stopping$/, "เกิดอาการหลังหยุดยา $1 วัน"],
+[/^Onset (\d+) d after starting$/, "เกิดอาการหลังเริ่มยา $1 วัน"],
+[/^(ALT|ALP) (fell (\d+)%|rose above the peak) by day (\d+) after stopping$/, function(m){ return m[1] + (m[3] ? " ลดลง " + m[3] + "%" : " สูงกว่าค่าสูงสุดเดิม") + " ณ วันที่ " + m[4] + " หลังหยุดยา"; }],
+[/^No raised (ALT|ALP) recorded from onset$/, "ไม่มีค่า $1 ที่สูงตั้งแต่เริ่มเกิด"],
+[/^No (ALT|ALP) recorded after stopping and after the peak$/, "ไม่มีผล $1 หลังหยุดยาและหลังค่าสูงสุด"],
+[/^No (ALT|ALP) within 180 days of stopping$/, "ไม่มีผล $1 ภายใน 180 วันหลังหยุดยา"],
+[/^(ALT|ALP) fell by half and then rose again: choose the answer$/, "$1 ลดลงครึ่งหนึ่งแล้วสูงขึ้นอีก โปรดเลือกคำตอบ"],
+[/^(.+) fits the timing and is LiverTox category (\S+)$/, "$1 ช่วงเวลาเข้ากัน และเป็น LiverTox ระดับ $2"],
+[/^(.+) fits the timing$/, "$1 ช่วงเวลาเข้ากัน"],
+[/^LiverTox category (\S+): published\. Check the product label$/, "LiverTox ระดับ $1: มีรายงานแล้ว ตรวจเอกสารกำกับยา"],
+[/^(\d) of 7 group I and (\d) of 5 group II causes ruled out$/, "ตัดได้ กลุ่ม I $1 จาก 7 ข้อ กลุ่ม II $2 จาก 5 ข้อ"],
+[/^R ([\d.]+) on (.+)$/, "R $1 วันที่ $2"],
+[/^Add both ALT and ALP to the result of (.+), to choose the RUCAM scale\.$/, "ใส่ทั้ง ALT และ ALP ของผลวันที่ $1 เพื่อเลือกเกณฑ์ RUCAM"],
+[/^(\d+) · (Highly probable|Probable|Possible|Unlikely|Excluded)$/, function(m){ return m[1] + " · " + word(m[2]); }],
 [/^(ALT|ALP) fell (\d+)% by day (\d+) after stopping$/, "$1 ลดลง $2% ภายในวันที่ $3 หลังหยุดยา"],
 [/^(ALT|ALP) fell (\d+)% over (-?\d+) d after stopping$/, "$1 ลดลง $2% ใน $3 วันหลังหยุดยา"],
 [/^(\d+) d$/, "$1 วัน"],
